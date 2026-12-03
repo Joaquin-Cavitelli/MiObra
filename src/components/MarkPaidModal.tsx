@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, X } from 'lucide-react';
 import { getTodayIso } from '../lib/formatters';
 import { CurrencyCode, Expense } from '../types/obra';
@@ -24,8 +25,6 @@ export function MarkPaidModal({ expense, currency, onClose, onConfirm }: MarkPai
     }
   }, [expense]);
 
-  if (!expense) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -35,6 +34,7 @@ export function MarkPaidModal({ expense, currency, onClose, onConfirm }: MarkPai
       return;
     }
 
+    if (!expense) return;
     setSaving(true);
     try {
       await onConfirm(expense, parsed, date);
@@ -47,20 +47,35 @@ export function MarkPaidModal({ expense, currency, onClose, onConfirm }: MarkPai
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mark-paid-title"
-    >
-      <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-            <h2 id="mark-paid-title" className="text-base font-semibold text-slate-900">
-              Confirmar pago realizado
-            </h2>
-          </div>
+    <AnimatePresence>
+      {expense && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mark-paid-title"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                <h2 id="mark-paid-title" className="text-base font-semibold text-slate-900">
+                  Confirmar pago realizado
+                </h2>
+              </div>
           <button
             type="button"
             onClick={onClose}
@@ -124,20 +139,22 @@ export function MarkPaidModal({ expense, currency, onClose, onConfirm }: MarkPai
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2.5 text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors disabled:opacity-50"
+              className="px-4 py-2.5 text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {saving ? 'Confirmando...' : 'Marcar como pagado'}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

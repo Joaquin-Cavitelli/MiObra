@@ -1,4 +1,5 @@
 import { Pencil, Plus, Trash2, Wallet } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { formatDateShort, formatMoney } from '../lib/formatters';
 import { CurrencyCode, WalletEntry } from '../types/obra';
 
@@ -102,7 +103,7 @@ export function WalletView({
           <button
             type="button"
             onClick={onAddEntry}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <Plus className="w-4 h-4" />
             <span>Agregar a billetera</span>
@@ -128,7 +129,12 @@ export function WalletView({
             ))}
           </div>
         ) : entries.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl px-6 py-12 text-center space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-white border border-slate-200 rounded-xl px-6 py-12 text-center space-y-3"
+          >
             <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
               <Wallet className="w-5 h-5" />
             </div>
@@ -143,19 +149,26 @@ export function WalletView({
               <button
                 type="button"
                 onClick={onAddEntry}
-                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all"
               >
                 Agregar primer monto
               </button>
             </div>
-          </div>
+          </motion.div>
         ) : (
           <div className="space-y-3">
-            {entries.map((entry) => (
-              <article
-                key={entry.id}
-                className="w-full bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
-              >
+            <AnimatePresence initial={false}>
+              {entries.map((entry) => (
+                <motion.article
+                  key={entry.id}
+                  layout="position"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  whileHover={{ y: -1 }}
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
+                >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-center gap-2.5 text-xs">
                     <span className="font-medium text-emerald-700 whitespace-nowrap">Ingreso</span>
@@ -185,7 +198,7 @@ export function WalletView({
                     <button
                       type="button"
                       onClick={() => onEditEntry(entry)}
-                      className="p-2 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                      className="p-2 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg active:scale-95 transition-all min-w-[36px] min-h-[36px] flex items-center justify-center"
                       aria-label="Editar ingreso"
                       title="Editar ingreso"
                     >
@@ -194,7 +207,7 @@ export function WalletView({
                     <button
                       type="button"
                       onClick={() => onDeleteEntry(entry)}
-                      className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                      className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg active:scale-95 transition-all min-w-[36px] min-h-[36px] flex items-center justify-center"
                       aria-label="Eliminar ingreso"
                       title="Eliminar ingreso"
                     >
@@ -202,8 +215,9 @@ export function WalletView({
                     </button>
                   </div>
                 </div>
-              </article>
-            ))}
+              </motion.article>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>

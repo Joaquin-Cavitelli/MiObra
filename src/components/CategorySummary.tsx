@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { formatMoney } from '../lib/formatters';
 import { CurrencyCode, Expense } from '../types/obra';
 
@@ -95,10 +96,13 @@ function BreakdownPanel({
           const shareOfBudget = totalBudget > 0 ? Math.round((row.total / totalBudget) * 100) : null;
 
           return (
-            <button
+            <motion.button
               key={row.label}
               type="button"
               onClick={() => onSelect(row.label)}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.995 }}
+              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="w-full text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 transition-colors block space-y-3"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -127,13 +131,13 @@ function BreakdownPanel({
               <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
                 {paidWidth > 0 && (
                   <div
-                    className="h-full bg-emerald-600 transition-all"
+                    className="h-full bg-emerald-600 transition-all duration-300 ease-out"
                     style={{ width: `${paidWidth}%` }}
                   />
                 )}
                 {plannedWidth > 0 && (
                   <div
-                    className="h-full bg-amber-500 transition-all"
+                    className="h-full bg-amber-500 transition-all duration-300 ease-out"
                     style={{ width: `${plannedWidth}%` }}
                   />
                 )}
@@ -144,7 +148,7 @@ function BreakdownPanel({
                   Representa el {shareOfBudget}% del presupuesto total de la obra
                 </p>
               )}
-            </button>
+            </motion.button>
           );
         })}
       </div>

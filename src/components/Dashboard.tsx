@@ -15,6 +15,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useExpenses, useProjects, useWallet } from '../hooks/useObraData';
 import { formatMoney, isDateOverdue } from '../lib/formatters';
@@ -350,174 +351,184 @@ export function Dashboard() {
     setMobileMenuOpen(false);
   };
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-slate-200 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-md bg-slate-900 text-white flex items-center justify-center shrink-0">
-            <Building2 className="w-4 h-4" />
-          </div>
-          <span className="text-base font-bold tracking-tight text-slate-900 truncate">
-            ObraControl
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-2 -mr-2 text-slate-500 hover:text-slate-900"
-          aria-label="Cerrar menú"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
+  const renderSidebar = (scope: 'desktop' | 'mobile') => {
+    const isExpensesView = activeTab !== 'summary' && activeTab !== 'config' && activeTab !== 'wallet';
+    const navItems = [
+      {
+        id: 'all' as const,
+        label: 'Todos los gastos',
+        icon: Receipt,
+        active: isExpensesView,
+        count: expenses.length,
+      },
+      {
+        id: 'wallet' as const,
+        label: 'Billetera',
+        icon: Wallet,
+        active: activeTab === 'wallet',
+        count: walletEntries.length,
+      },
+      {
+        id: 'summary' as const,
+        label: 'Resumen por etapa y rubro',
+        icon: BarChart3,
+        active: activeTab === 'summary',
+      },
+      {
+        id: 'config' as const,
+        label: 'Configuración',
+        icon: Settings2,
+        active: activeTab === 'config',
+      },
+    ];
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {activeProject && (
-          <>
-            {/* Active Obra Header */}
-            <div className="px-2.5 pb-3 border-b border-slate-100 space-y-2">
-              <div className="min-w-0">
-                <p className="text-xs text-slate-400">Obra activa</p>
-                {projects.length > 1 ? (
-                  <select
-                    aria-label="Seleccionar obra"
-                    value={activeProject.id}
-                    onChange={(e) => selectProject(e.target.value)}
-                    className="mt-1 w-full px-2.5 py-1.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                  >
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
-                    {activeProject.name}
-                  </p>
-                )}
-                {activeProject.location && (
-                  <p className="text-xs text-slate-500 truncate mt-0.5">
-                    {activeProject.location}
-                  </p>
-                )}
-              </div>
+    return (
+      <div className="flex flex-col h-full bg-white border-r border-slate-200">
+        <div className="px-5 h-16 flex items-center justify-between border-b border-slate-200 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-md bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <Building2 className="w-4 h-4" />
             </div>
-
-            {/* Primary Views */}
-            <nav className="space-y-1" aria-label="Vistas principales">
-              <button
-                type="button"
-                onClick={() => handleSidebarViewSelect('all')}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-between gap-2 ${
-                  activeTab !== 'summary' && activeTab !== 'config' && activeTab !== 'wallet'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <Receipt className="w-4 h-4 shrink-0" />
-                  <span className="truncate">Todos los gastos</span>
-                </span>
-                <span
-                  className={`text-xs font-mono tabular-nums ${
-                    activeTab !== 'summary' && activeTab !== 'config' && activeTab !== 'wallet'
-                      ? 'text-slate-300'
-                      : 'text-slate-400'
-                  }`}
-                >
-                  {expenses.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSidebarViewSelect('wallet')}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-between gap-2 ${
-                  activeTab === 'wallet'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <Wallet className="w-4 h-4 shrink-0" />
-                  <span className="truncate">Billetera</span>
-                </span>
-                <span
-                  className={`text-xs font-mono tabular-nums shrink-0 ${
-                    activeTab === 'wallet' ? 'text-slate-300' : 'text-slate-400'
-                  }`}
-                >
-                  {walletEntries.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSidebarViewSelect('summary')}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2.5 ${
-                  activeTab === 'summary'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <BarChart3 className="w-4 h-4 shrink-0" />
-                <span className="truncate">Resumen por etapa y rubro</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSidebarViewSelect('config')}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2.5 ${
-                  activeTab === 'config'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Settings2 className="w-4 h-4 shrink-0" />
-                <span className="truncate">Configuración</span>
-              </button>
-            </nav>
-          </>
-        )}
-      </div>
-
-      <div className="p-4 border-t border-slate-200 space-y-3 shrink-0">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-900 truncate">
-            {user?.displayName || 'Propietario'}
-          </p>
-          <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+            <span className="text-base font-bold tracking-tight text-slate-900 truncate">
+              ObraControl
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden p-2 -mr-2 text-slate-500 hover:text-slate-900"
+            aria-label="Cerrar menú"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          Cerrar sesión
-        </button>
+
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+          {activeProject && (
+            <>
+              {/* Active Obra Header */}
+              <div className="px-2.5 pb-3 border-b border-slate-100 space-y-2">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-400">Obra activa</p>
+                  {projects.length > 1 ? (
+                    <select
+                      aria-label="Seleccionar obra"
+                      value={activeProject.id}
+                      onChange={(e) => selectProject(e.target.value)}
+                      className="mt-1 w-full px-2.5 py-1.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    >
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                      {activeProject.name}
+                    </p>
+                  )}
+                  {activeProject.location && (
+                    <p className="text-xs text-slate-500 truncate mt-0.5">
+                      {activeProject.location}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Primary Views */}
+              <nav className="space-y-1" aria-label="Vistas principales">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSidebarViewSelect(item.id)}
+                      className={`relative w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-between gap-2 active:scale-[0.99] ${
+                        item.active ? 'text-white' : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {item.active && (
+                        <motion.span
+                          layoutId={`sidebar-active-bg-${scope}`}
+                          transition={{ type: 'spring', stiffness: 480, damping: 38 }}
+                          className="absolute inset-0 bg-slate-900 rounded-lg"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {typeof item.count === 'number' && (
+                        <span
+                          className={`relative z-10 text-xs font-mono tabular-nums shrink-0 ${
+                            item.active ? 'text-slate-300' : 'text-slate-400'
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </>
+          )}
+        </div>
+
+        <div className="p-4 border-t border-slate-200 space-y-3 shrink-0">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-slate-900 truncate">
+              {user?.displayName || 'Propietario'}
+            </p>
+            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg active:scale-[0.98] transition-all"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Cerrar sesión
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
+        {renderSidebar('desktop')}
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative w-72 max-w-[85vw] h-full z-10">{sidebarContent}</div>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-72 max-w-[85vw] h-full z-10 shadow-xl"
+            >
+              {renderSidebar('mobile')}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main Area */}
       <div className="flex-1 min-w-0 flex flex-col">
@@ -718,7 +729,7 @@ export function Dashboard() {
                     <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden flex">
                       {metrics.walletUsedPct > 0 && (
                         <div
-                          className={`h-full transition-all ${
+                          className={`h-full transition-all duration-300 ease-out ${
                             metrics.walletBalance < 0 ? 'bg-red-500' : 'bg-emerald-600'
                           }`}
                           style={{ width: `${metrics.walletUsedPct}%` }}
@@ -726,7 +737,7 @@ export function Dashboard() {
                       )}
                       {metrics.walletPlannedPct > 0 && (
                         <div
-                          className="h-full bg-amber-500 transition-all"
+                          className="h-full bg-amber-500 transition-all duration-300 ease-out"
                           style={{ width: `${metrics.walletPlannedPct}%` }}
                         />
                       )}
@@ -751,13 +762,21 @@ export function Dashboard() {
                           key={tab.id}
                           type="button"
                           onClick={() => handleTabChange(tab.id)}
-                          className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          className={`relative px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                             activeTab === tab.id
-                              ? 'bg-white text-slate-900 shadow-sm'
+                              ? 'text-slate-900'
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
-                          {tab.label}
+                          {activeTab === tab.id && (
+                            <motion.span
+                              layoutId="expense-tab-bg"
+                              transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                              className="absolute inset-0 bg-white rounded-md shadow-sm"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="relative z-10">{tab.label}</span>
                         </button>
                       ))}
                     </div>
@@ -788,7 +807,7 @@ export function Dashboard() {
                       <button
                         type="button"
                         onClick={() => handleOpenNewExpense()}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg active:scale-[0.98] transition-all whitespace-nowrap shrink-0 min-h-[40px]"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Registrar gasto</span>
@@ -904,79 +923,93 @@ export function Dashboard() {
               )}
 
               {/* Main Content View */}
-              {activeTab === 'wallet' ? (
-                <WalletView
-                  entries={walletEntries}
-                  currency={activeProject.currency}
-                  loading={walletLoading}
-                  walletTotal={metrics.walletTotal}
-                  paidTotal={metrics.paidTotal}
-                  plannedTotal={metrics.plannedTotal}
-                  walletBalance={metrics.walletBalance}
-                  onAddEntry={() => {
-                    setEditingWalletEntry(null);
-                    setWalletModalOpen(true);
-                  }}
-                  onEditEntry={(entry) => {
-                    setEditingWalletEntry(entry);
-                    setWalletModalOpen(true);
-                  }}
-                  onDeleteEntry={(entry) => setConfirmDeleteWalletEntry(entry)}
-                />
-              ) : activeTab === 'config' ? (
-                <ProjectConfigView
-                  project={activeProject}
-                  expenses={expenses}
-                  onUpdateProject={updateProject}
-                  onUpdateTaxonomy={updateProjectTaxonomy}
-                  onDeleteProject={handleDeleteProject}
-                  onExportCsv={handleExportCsv}
-                />
-              ) : activeTab === 'summary' ? (
-                <CategorySummary
-                  expenses={expenses}
-                  categories={activeProject.categories}
-                  stages={activeProject.stages}
-                  currency={activeProject.currency}
-                  totalBudget={0}
-                  onSelectCategory={(cat) => {
-                    setCategoryFilter(cat);
-                    setStageFilter('ALL');
-                    setActiveTab('all');
-                  }}
-                  onSelectStage={(st) => {
-                    setStageFilter(st);
-                    setCategoryFilter('ALL');
-                    setActiveTab('all');
-                  }}
-                />
-              ) : (
-                <ExpenseList
-                  expenses={filteredExpenses}
-                  currency={activeProject.currency}
-                  loading={expensesLoading}
-                  onEdit={(exp) => {
-                    setEditingExpense(exp);
-                    setExpenseModalOpen(true);
-                  }}
-                  onMarkPaid={(exp) => setMarkingPaidExpense(exp)}
-                  onRevertToPlanned={(exp) => revertExpenseToPlanned(activeProject.id, exp)}
-                  onDelete={(exp) => setConfirmDeleteExpense(exp)}
-                  onAddFirst={() => handleOpenNewExpense()}
-                  hasActiveFilters={
-                    searchQuery.trim() !== '' ||
-                    categoryFilter !== 'ALL' ||
-                    stageFilter !== 'ALL' ||
-                    activeTab !== 'all'
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={
+                    activeTab === 'wallet' || activeTab === 'config' || activeTab === 'summary'
+                      ? activeTab
+                      : 'expenses'
                   }
-                  onResetFilters={() => {
-                    setSearchQuery('');
-                    setCategoryFilter('ALL');
-                    setStageFilter('ALL');
-                    setActiveTab('all');
-                  }}
-                />
-              )}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {activeTab === 'wallet' ? (
+                    <WalletView
+                      entries={walletEntries}
+                      currency={activeProject.currency}
+                      loading={walletLoading}
+                      walletTotal={metrics.walletTotal}
+                      paidTotal={metrics.paidTotal}
+                      plannedTotal={metrics.plannedTotal}
+                      walletBalance={metrics.walletBalance}
+                      onAddEntry={() => {
+                        setEditingWalletEntry(null);
+                        setWalletModalOpen(true);
+                      }}
+                      onEditEntry={(entry) => {
+                        setEditingWalletEntry(entry);
+                        setWalletModalOpen(true);
+                      }}
+                      onDeleteEntry={(entry) => setConfirmDeleteWalletEntry(entry)}
+                    />
+                  ) : activeTab === 'config' ? (
+                    <ProjectConfigView
+                      project={activeProject}
+                      expenses={expenses}
+                      onUpdateProject={updateProject}
+                      onUpdateTaxonomy={updateProjectTaxonomy}
+                      onDeleteProject={handleDeleteProject}
+                      onExportCsv={handleExportCsv}
+                    />
+                  ) : activeTab === 'summary' ? (
+                    <CategorySummary
+                      expenses={expenses}
+                      categories={activeProject.categories}
+                      stages={activeProject.stages}
+                      currency={activeProject.currency}
+                      totalBudget={0}
+                      onSelectCategory={(cat) => {
+                        setCategoryFilter(cat);
+                        setStageFilter('ALL');
+                        setActiveTab('all');
+                      }}
+                      onSelectStage={(st) => {
+                        setStageFilter(st);
+                        setCategoryFilter('ALL');
+                        setActiveTab('all');
+                      }}
+                    />
+                  ) : (
+                    <ExpenseList
+                      expenses={filteredExpenses}
+                      currency={activeProject.currency}
+                      loading={expensesLoading}
+                      onEdit={(exp) => {
+                        setEditingExpense(exp);
+                        setExpenseModalOpen(true);
+                      }}
+                      onMarkPaid={(exp) => setMarkingPaidExpense(exp)}
+                      onRevertToPlanned={(exp) => revertExpenseToPlanned(activeProject.id, exp)}
+                      onDelete={(exp) => setConfirmDeleteExpense(exp)}
+                      onAddFirst={() => handleOpenNewExpense()}
+                      hasActiveFilters={
+                        searchQuery.trim() !== '' ||
+                        categoryFilter !== 'ALL' ||
+                        stageFilter !== 'ALL' ||
+                        activeTab !== 'all'
+                      }
+                      onResetFilters={() => {
+                        setSearchQuery('');
+                        setCategoryFilter('ALL');
+                        setStageFilter('ALL');
+                        setActiveTab('all');
+                      }}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </>
           )}
         </main>
@@ -1026,80 +1059,110 @@ export function Dashboard() {
       )}
 
       {/* Delete Expense Confirmation Modal */}
-      {confirmDeleteExpense && activeProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4">
-            <h3 className="text-base font-semibold text-slate-900">Eliminar registro</h3>
-            <p className="text-sm text-slate-600">
-              ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteExpense.title}</strong>{' '}
-              ({formatMoney(confirmDeleteExpense.amount, activeProject.currency)})? Esta acción no
-              se puede deshacer.
-            </p>
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setConfirmDeleteExpense(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const target = confirmDeleteExpense;
-                  setConfirmDeleteExpense(null);
-                  await deleteExpense(activeProject.id, target.id);
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg"
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {confirmDeleteExpense && activeProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmDeleteExpense(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4"
+            >
+              <h3 className="text-base font-semibold text-slate-900">Eliminar registro</h3>
+              <p className="text-sm text-slate-600">
+                ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteExpense.title}</strong>{' '}
+                ({formatMoney(confirmDeleteExpense.amount, activeProject.currency)})? Esta acción no
+                se puede deshacer.
+              </p>
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteExpense(null)}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-all"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const target = confirmDeleteExpense;
+                    setConfirmDeleteExpense(null);
+                    await deleteExpense(activeProject.id, target.id);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg active:scale-[0.98] transition-all"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Wallet Entry Confirmation Modal */}
-      {confirmDeleteWalletEntry && activeProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4">
-            <h3 className="text-base font-semibold text-slate-900">Eliminar ingreso de billetera</h3>
-            <p className="text-sm text-slate-600">
-              ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteWalletEntry.title}</strong>{' '}
-              ({formatMoney(confirmDeleteWalletEntry.amount, activeProject.currency)})? Esta acción no
-              se puede deshacer.
-            </p>
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setConfirmDeleteWalletEntry(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const target = confirmDeleteWalletEntry;
-                  setConfirmDeleteWalletEntry(null);
-                  await deleteWalletEntry(activeProject.id, target.id);
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg"
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {confirmDeleteWalletEntry && activeProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmDeleteWalletEntry(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4"
+            >
+              <h3 className="text-base font-semibold text-slate-900">Eliminar ingreso de billetera</h3>
+              <p className="text-sm text-slate-600">
+                ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteWalletEntry.title}</strong>{' '}
+                ({formatMoney(confirmDeleteWalletEntry.amount, activeProject.currency)})? Esta acción no
+                se puede deshacer.
+              </p>
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteWalletEntry(null)}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-all"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const target = confirmDeleteWalletEntry;
+                    setConfirmDeleteWalletEntry(null);
+                    await deleteWalletEntry(activeProject.id, target.id);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg active:scale-[0.98] transition-all"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

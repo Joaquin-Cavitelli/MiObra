@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Download, GripVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CURRENCIES,
   CurrencyCode,
@@ -263,39 +264,55 @@ function EditableListSection({
         <p className="text-xs text-slate-500 mt-0.5">{description}</p>
       </div>
 
-      {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
-          {error}
-        </div>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700"
+          >
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="space-y-2.5">
-        {localItems.map((item, index) => {
-          const count = usedCounts[item] ?? 0;
-          const isEditing = editingIndex === index;
-          const isDeleting = deletingIndex === index;
-          const isDragging = dragIndex === index;
-          const isDropTarget = dragIndex !== null && dragOverIndex === index && dragIndex !== index;
-          const canDrag = !busy && !isEditing && !isDeleting && localItems.length > 1;
+        <AnimatePresence initial={false}>
+          {localItems.map((item, index) => {
+            const count = usedCounts[item] ?? 0;
+            const isEditing = editingIndex === index;
+            const isDeleting = deletingIndex === index;
+            const isDragging = dragIndex === index;
+            const isDropTarget = dragIndex !== null && dragOverIndex === index && dragIndex !== index;
+            const canDrag = !busy && !isEditing && !isDeleting && localItems.length > 1;
 
-          return (
-            <div
-              key={item}
-              data-dnd-list={listId}
-              data-dnd-index={index}
-              draggable={canDrag}
-              onDragStart={(e) => handleDragStart(e, index)}
-              onDragOver={(e) => handleDragOver(e, index)}
-              onDrop={(e) => handleDrop(e, index)}
-              onDragEnd={handleDragEnd}
-              className={`w-full bg-white border rounded-xl p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 transition-all select-none ${
-                isDragging
-                  ? 'opacity-50 border-slate-300 scale-[0.99]'
-                  : isDropTarget
-                    ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/15'
-                    : 'border-slate-200 hover:border-slate-300'
-              } ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}`}
-            >
+            return (
+              <motion.div
+                key={item}
+                layout="position"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <div
+                  data-dnd-list={listId}
+                  data-dnd-index={index}
+                  draggable={canDrag}
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDrop={(e) => handleDrop(e, index)}
+                  onDragEnd={handleDragEnd}
+                  className={`w-full bg-white border rounded-xl p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 transition-all select-none ${
+                    isDragging
+                      ? 'opacity-50 border-slate-300 scale-[0.99]'
+                      : isDropTarget
+                        ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/15'
+                        : 'border-slate-200 hover:border-slate-300'
+                  } ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                >
               <div className="flex items-center justify-between gap-3">
                 {isEditing ? (
                   <div className="flex-1 flex items-center gap-2">
@@ -408,50 +425,60 @@ function EditableListSection({
                 )}
               </div>
 
-              {isDeleting && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2.5">
-                  <p className="text-xs text-amber-900">
-                    Hay <strong>{count}</strong>{' '}
-                    {count === 1 ? 'gasto asignado' : 'gastos asignados'} a{' '}
-                    <strong>{item}</strong>. Elige a qué opción moverlos antes de eliminar:
-                  </p>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                    <select
-                      value={reassignTarget}
-                      onChange={(e) => setReassignTarget(e.target.value)}
-                      className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-md focus:outline-none"
-                    >
-                      {localItems
-                        .filter((_, i) => i !== index)
-                        .map((opt) => (
-                          <option key={opt} value={opt}>
-                            Mover a: {opt}
-                          </option>
-                        ))}
-                    </select>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setDeletingIndex(null)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+              <AnimatePresence>
+                {isDeleting && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.15 }}
+                    className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2.5"
+                  >
+                    <p className="text-xs text-amber-900">
+                      Hay <strong>{count}</strong>{' '}
+                      {count === 1 ? 'gasto asignado' : 'gastos asignados'} a{' '}
+                      <strong>{item}</strong>. Elige a qué opción moverlos antes de eliminar:
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <select
+                        value={reassignTarget}
+                        onChange={(e) => setReassignTarget(e.target.value)}
+                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-md focus:outline-none"
                       >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => confirmDelete(index)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800 disabled:opacity-50"
-                      >
-                        Mover y eliminar
-                      </button>
+                        {localItems
+                          .filter((_, i) => i !== index)
+                          .map((opt) => (
+                            <option key={opt} value={opt}>
+                              Mover a: {opt}
+                            </option>
+                          ))}
+                      </select>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setDeletingIndex(null)}
+                          className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 active:scale-95 transition-all"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => confirmDelete(index)}
+                          className="px-2.5 py-1.5 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800 active:scale-95 transition-all disabled:opacity-50"
+                        >
+                          Mover y eliminar
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
                 </div>
-              )}
-            </div>
-          );
-        })}
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
 
       <form
@@ -469,7 +496,7 @@ function EditableListSection({
         <button
           type="submit"
           disabled={busy || !newItem.trim()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>{addLabel}</span>
@@ -725,13 +752,23 @@ export function ProjectConfigView({
             </div>
 
             <div className="flex items-center gap-3">
-              {infoSavedMessage && (
-                <span className="text-xs font-medium text-emerald-700">Cambios guardados</span>
-              )}
+              <AnimatePresence>
+                {infoSavedMessage && (
+                  <motion.span
+                    initial={{ opacity: 0, x: 4 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="text-xs font-medium text-emerald-700"
+                  >
+                    Cambios guardados
+                  </motion.span>
+                )}
+              </AnimatePresence>
               <button
                 type="submit"
                 disabled={savingInfo}
-                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all disabled:opacity-50"
               >
                 {savingInfo ? 'Guardando...' : 'Guardar datos de obra'}
               </button>
@@ -754,7 +791,7 @@ export function ProjectConfigView({
           type="button"
           disabled={expenses.length === 0}
           onClick={onExportCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[40px]"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[40px]"
         >
           <Download className="w-4 h-4" />
           <span>Exportar CSV</span>

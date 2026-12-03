@@ -6,6 +6,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { daysUntilDate, formatDateShort, formatMoney, isDateOverdue } from '../lib/formatters';
 import { CurrencyCode, Expense } from '../types/obra';
 
@@ -94,7 +95,12 @@ export function ExpenseList({
 
   if (expenses.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center space-y-3">
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center space-y-3"
+      >
         <p className="text-base font-semibold text-slate-900">
           {hasActiveFilters
             ? 'No hay gastos que coincidan con estos filtros'
@@ -110,7 +116,7 @@ export function ExpenseList({
             <button
               type="button"
               onClick={onResetFilters}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-all"
             >
               Limpiar filtros
             </button>
@@ -118,23 +124,30 @@ export function ExpenseList({
             <button
               type="button"
               onClick={onAddFirst}
-              className="px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+              className="px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all"
             >
               Registrar primer gasto
             </button>
           )}
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {expenses.map((expense) => (
-        <article
-          key={expense.id}
-          className="w-full bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
-        >
+      <AnimatePresence initial={false}>
+        {expenses.map((expense) => (
+          <motion.article
+            key={expense.id}
+            layout="position"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ y: -1 }}
+            className="w-full bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
+          >
           <div className="min-w-0 flex-1 space-y-1.5">
             {/* Top Meta Line: Status & Date */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -186,7 +199,7 @@ export function ExpenseList({
                 <button
                   type="button"
                   onClick={() => onMarkPaid(expense)}
-                  className="px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
+                  className="px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg active:scale-95 transition-all whitespace-nowrap shrink-0 min-h-[36px]"
                   title="Marcar como pagado"
                 >
                   Pagar
@@ -195,7 +208,7 @@ export function ExpenseList({
                 <button
                   type="button"
                   onClick={() => onRevertToPlanned(expense)}
-                  className="p-2 text-slate-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                  className="p-2 text-slate-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg active:scale-95 transition-all min-w-[36px] min-h-[36px] flex items-center justify-center"
                   title="Volver a gasto futuro"
                   aria-label="Volver a gasto futuro"
                 >
@@ -205,7 +218,7 @@ export function ExpenseList({
               <button
                 type="button"
                 onClick={() => onEdit(expense)}
-                className="p-2 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                className="p-2 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg active:scale-95 transition-all min-w-[36px] min-h-[36px] flex items-center justify-center"
                 title="Editar gasto"
                 aria-label="Editar gasto"
               >
@@ -214,7 +227,7 @@ export function ExpenseList({
               <button
                 type="button"
                 onClick={() => onDelete(expense)}
-                className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg active:scale-95 transition-all min-w-[36px] min-h-[36px] flex items-center justify-center"
                 title="Eliminar gasto"
                 aria-label="Eliminar gasto"
               >
@@ -222,8 +235,9 @@ export function ExpenseList({
               </button>
             </div>
           </div>
-        </article>
+        </motion.article>
       ))}
+      </AnimatePresence>
     </div>
   );
 }

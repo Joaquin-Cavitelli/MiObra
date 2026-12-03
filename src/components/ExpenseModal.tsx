@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, CheckCircle2, Trash2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarClock,
+  CheckCircle2,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { getTodayIso } from '../lib/formatters';
 import {
   CurrencyCode,
@@ -25,6 +33,14 @@ interface ExpenseModalProps {
   onDelete?: (expenseId: string) => Promise<void>;
 }
 
+type ModalStep = 1 | 2 | 3;
+
+const STEPS: { id: ModalStep; label: string }[] = [
+  { id: 1, label: 'Concepto e importe' },
+  { id: 2, label: 'Estado y fecha' },
+  { id: 3, label: 'Detalle de obra' },
+];
+
 export function ExpenseModal({
   open,
   currency,
@@ -47,6 +63,8 @@ export function ExpenseModal({
     [stages],
   );
 
+  const [step, setStep] = useState<ModalStep>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [status, setStatus] = useState<ExpenseStatus>(defaultStatus);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -74,44 +92,115 @@ export function ExpenseModal({
         setStatus(defaultStatus);
         setTitle('');
         setAmount('');
-        setCategory(defaultCategory && safeCategories.includes(defaultCategory) ? defaultCategory : safeCategories[0]);
-        setStage(defaultStage && safeStages.includes(defaultStage) ? defaultStage : safeStages[0]);
+        setCategory(
+          defaultCategory && safeCategories.includes(defaultCategory)
+            ? defaultCategory
+            : safeCategories[0],
+        );
+        setStage(
+          defaultStage && safeStages.includes(defaultStage) ? defaultStage : safeStages[0],
+        );
         setDate(getTodayIso());
         setVendor('');
         setNotes('');
       }
+      setStep(1);
+      setDirection(1);
       setConfirmDelete(false);
       setError(null);
     }
   }, [open, editingExpense, defaultStatus, defaultCategory, defaultStage, safeCategories, safeStages]);
-
-  if (!open) return null;
 
   const categoryOptions = safeCategories.includes(category)
     ? safeCategories
     : [category, ...safeCategories];
   const stageOptions = safeStages.includes(stage) ? safeStages : [stage, ...safeStages];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
+  const validateStep1 = (): boolean => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setError('Describe brevemente el concepto del gasto.');
-      return;
+      return false;
     }
-
     const parsedAmount = Number(amount.replace(',', '.'));
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError('Ingresa un monto válido mayor a cero.');
+      setError('Ingresa un importe válido mayor a cero.');
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep2 = (): boolean => {
+    if (!VALIDATION_LIMITS.DATE_REGEX.test(date)) {
+      setError('Selecciona una fecha válida.');
+      return false;
+    }
+    return true;
+  };
+
+  const goToStep = (target: ModalStep) => {
+    if (target === step) return;
+    setError(null);
+    if (target > step) {
+      if (step === 1 && !validateStep1()) return;
+      if (target === 3 && !validateStep2()) return;
+      setDirection(1);
+    } else {
+      setDirection(-1);
+    }
+    setStep(target);
+  };
+
+  const handleNextStep = () => {
+    setError(null);
+    if (step === 1) {
+      if (!validateStep1()) return;
+      setDirection(1);
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      if (!validateStep2()) return;
+      setDirection(1);
+      setStep(3);
+    }
+  };
+
+  const handlePrevStep = () => {
+    setError(null);
+    if (step === 2) {
+      setDirection(-1);
+      setStep(1);
+    } else if (step === 3) {
+      setDirection(-1);
+      setStep(2);
+    }
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step < 3) {
+      handleNextStep();
+    }
+  };
+
+  const handleConfirmSave = async () => {
+    if (step !== 3 || saving) return;
+
+    setError(null);
+    if (!validateStep1()) {
+      setDirection(-1);
+      setStep(1);
+      return;
+    }
+    if (!validateStep2()) {
+      setDirection(-1);
+      setStep(2);
       return;
     }
 
-    if (!VALIDATION_LIMITS.DATE_REGEX.test(date)) {
-      setError('Selecciona una fecha válida.');
-      return;
-    }
+    const trimmedTitle = title.trim();
+    const parsedAmount = Number(amount.replace(',', '.'));
 
     setSaving(true);
     try {
@@ -147,236 +236,415 @@ export function ExpenseModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="expense-modal-title"
-    >
-      <div className="bg-white w-full sm:max-w-xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0">
-          <h2 id="expense-modal-title" className="text-base font-semibold text-slate-900">
-            {editingExpense ? 'Editar gasto' : 'Registrar gasto'}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="p-2 -mr-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="expense-modal-title"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-white w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-              {error}
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <span className="block text-sm font-medium text-slate-700">Tipo de registro</span>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
-              <button
-                type="button"
-                onClick={() => setStatus('paid')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[40px] ${
-                  status === 'paid'
-                    ? 'bg-white text-emerald-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span className="whitespace-nowrap">Gasto realizado</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatus('planned')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[40px] ${
-                  status === 'planned'
-                    ? 'bg-white text-amber-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <CalendarClock className="w-4 h-4 shrink-0" />
-                <span className="whitespace-nowrap">Gasto futuro</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="expense-title" className="block text-sm font-medium text-slate-700">
-              Concepto o detalle
-            </label>
-            <input
-              id="expense-title"
-              type="text"
-              required
-              maxLength={VALIDATION_LIMITS.EXPENSE_TITLE_MAX}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej: 30 bolsas de cemento, Certificación platea"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-              autoFocus
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="expense-amount" className="block text-sm font-medium text-slate-700">
-                Monto ({currency})
-              </label>
-              <input
-                id="expense-amount"
-                type="number"
-                required
-                min="0.01"
-                step="any"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="expense-date" className="block text-sm font-medium text-slate-700">
-                {status === 'paid' ? 'Fecha de pago' : 'Fecha estimada / vencimiento'}
-              </label>
-              <input
-                id="expense-date"
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="expense-stage" className="block text-sm font-medium text-slate-700">
-                Etapa de obra
-              </label>
-              <select
-                id="expense-stage"
-                value={stage}
-                onChange={(e) => setStage(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-              >
-                {stageOptions.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="expense-category" className="block text-sm font-medium text-slate-700">
-                Rubro
-              </label>
-              <select
-                id="expense-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-              >
-                {categoryOptions.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="expense-vendor" className="block text-sm font-medium text-slate-700">
-              Proveedor o contratista <span className="text-slate-400 font-normal">(opcional)</span>
-            </label>
-            <input
-              id="expense-vendor"
-              type="text"
-              maxLength={VALIDATION_LIMITS.EXPENSE_VENDOR_MAX}
-              value={vendor}
-              onChange={(e) => setVendor(e.target.value)}
-              placeholder="Ej: Corralón Sur, Cuadrilla García"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="expense-notes" className="block text-sm font-medium text-slate-700">
-              Notas o comprobante <span className="text-slate-400 font-normal">(opcional)</span>
-            </label>
-            <textarea
-              id="expense-notes"
-              rows={2}
-              maxLength={VALIDATION_LIMITS.EXPENSE_NOTES_MAX}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="N° de factura, remito o aclaraciones..."
-              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-none"
-            />
-          </div>
-
-          {editingExpense && onDelete && (
-            <div className="pt-3 border-t border-slate-200">
-              {!confirmDelete ? (
+            {/* Header + Step Progress */}
+            <div className="border-b border-slate-200 shrink-0">
+              <div className="flex items-center justify-between px-6 pt-4 pb-3">
+                <div>
+                  <h2 id="expense-modal-title" className="text-base font-semibold text-slate-900">
+                    {editingExpense ? 'Editar gasto' : 'Registrar gasto'}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Paso {step} de 3 · {STEPS[step - 1].label}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 hover:text-red-800"
+                  onClick={onClose}
+                  aria-label="Cerrar"
+                  className="p-2 -mr-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Eliminar este registro
+                  <X className="w-4 h-4" />
                 </button>
-              ) : (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-xs text-red-800">¿Eliminar este gasto definitivamente?</p>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(false)}
-                      className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={handleDelete}
-                      className="px-2.5 py-1.5 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800 disabled:opacity-50"
-                    >
-                      Sí, eliminar
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+              </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-50"
-            >
-              {saving ? 'Guardando...' : editingExpense ? 'Guardar cambios' : 'Guardar gasto'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+              {/* Clickable Step Tabs */}
+              <div className="grid grid-cols-3 px-6 pb-3 gap-2">
+                {STEPS.map((s) => {
+                  const isCurrent = step === s.id;
+                  const isCompleted = step > s.id;
+                  const canJump = Boolean(editingExpense) || s.id <= step;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={!canJump}
+                      onClick={() => canJump && goToStep(s.id)}
+                      className={`text-left space-y-1.5 group ${
+                        canJump ? 'cursor-pointer' : 'cursor-default'
+                      }`}
+                    >
+                      <div className="h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-300 ease-out ${
+                            isCurrent || isCompleted ? 'bg-slate-900 w-full' : 'w-0'
+                          }`}
+                        />
+                      </div>
+                      <span
+                        className={`block text-[11px] font-medium truncate transition-colors ${
+                          isCurrent
+                            ? 'text-slate-900 font-semibold'
+                            : isCompleted
+                              ? 'text-slate-600 group-hover:text-slate-900'
+                              : 'text-slate-400'
+                        }`}
+                      >
+                        {s.id}. {s.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <form onSubmit={handleFormSubmit} noValidate className="flex-1 flex flex-col overflow-hidden">
+              <div className="p-6 overflow-y-auto overflow-x-hidden flex-1 space-y-4">
+                <AnimatePresence>
+                  {error && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700"
+                    >
+                      {error}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <AnimatePresence mode="wait" initial={false} custom={direction}>
+                  {step === 1 && (
+                    <motion.div
+                      key="step-1"
+                      custom={direction}
+                      initial={{ opacity: 0, x: direction * 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: direction * -18 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-4"
+                    >
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="expense-title"
+                          className="block text-sm font-medium text-slate-700"
+                        >
+                          Nombre o concepto del gasto
+                        </label>
+                        <input
+                          id="expense-title"
+                          type="text"
+                          required
+                          maxLength={VALIDATION_LIMITS.EXPENSE_TITLE_MAX}
+                          value={title}
+                          onChange={(e) => setTitle(e.target.value)}
+                          placeholder="Ej: 30 bolsas de cemento, Certificación platea"
+                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          autoFocus
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="expense-amount"
+                          className="block text-sm font-medium text-slate-700"
+                        >
+                          Importe ({currency})
+                        </label>
+                        <input
+                          id="expense-amount"
+                          type="number"
+                          required
+                          min="0.01"
+                          step="any"
+                          value={amount}
+                          onChange={(e) => setAmount(e.target.value)}
+                          placeholder="0.00"
+                          className="w-full px-3.5 py-2.5 text-base font-semibold font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {step === 2 && (
+                    <motion.div
+                      key="step-2"
+                      custom={direction}
+                      initial={{ opacity: 0, x: direction * 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: direction * -18 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-4"
+                    >
+                      <div className="space-y-1.5">
+                        <span className="block text-sm font-medium text-slate-700">
+                          ¿Es un gasto realizado o futuro?
+                        </span>
+                        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+                          <button
+                            type="button"
+                            onClick={() => setStatus('paid')}
+                            className={`relative flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[42px] ${
+                              status === 'paid'
+                                ? 'text-emerald-800'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {status === 'paid' && (
+                              <motion.span
+                                layoutId="expense-status-bg"
+                                transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                                className="absolute inset-0 bg-white rounded-md shadow-sm"
+                              />
+                            )}
+                            <CheckCircle2 className="w-4 h-4 shrink-0 relative z-10" />
+                            <span className="whitespace-nowrap relative z-10">Gasto realizado</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setStatus('planned')}
+                            className={`relative flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[42px] ${
+                              status === 'planned'
+                                ? 'text-amber-800'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {status === 'planned' && (
+                              <motion.span
+                                layoutId="expense-status-bg"
+                                transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                                className="absolute inset-0 bg-white rounded-md shadow-sm"
+                              />
+                            )}
+                            <CalendarClock className="w-4 h-4 shrink-0 relative z-10" />
+                            <span className="whitespace-nowrap relative z-10">Gasto futuro</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="expense-date"
+                          className="block text-sm font-medium text-slate-700"
+                        >
+                          {status === 'paid' ? 'Fecha de pago' : 'Fecha estimada / vencimiento'}
+                        </label>
+                        <input
+                          id="expense-date"
+                          type="date"
+                          required
+                          value={date}
+                          onChange={(e) => setDate(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {step === 3 && (
+                    <motion.div
+                      key="step-3"
+                      custom={direction}
+                      initial={{ opacity: 0, x: direction * 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: direction * -18 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-4"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="expense-stage"
+                            className="block text-sm font-medium text-slate-700"
+                          >
+                            Etapa de obra
+                          </label>
+                          <select
+                            id="expense-stage"
+                            value={stage}
+                            onChange={(e) => setStage(e.target.value)}
+                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          >
+                            {stageOptions.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="expense-category"
+                            className="block text-sm font-medium text-slate-700"
+                          >
+                            Rubro
+                          </label>
+                          <select
+                            id="expense-category"
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
+                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          >
+                            {categoryOptions.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="expense-vendor"
+                          className="block text-sm font-medium text-slate-700"
+                        >
+                          Proveedor o contratista{' '}
+                          <span className="text-slate-400 font-normal">(opcional)</span>
+                        </label>
+                        <input
+                          id="expense-vendor"
+                          type="text"
+                          maxLength={VALIDATION_LIMITS.EXPENSE_VENDOR_MAX}
+                          value={vendor}
+                          onChange={(e) => setVendor(e.target.value)}
+                          placeholder="Ej: Corralón Sur, Cuadrilla García"
+                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="expense-notes"
+                          className="block text-sm font-medium text-slate-700"
+                        >
+                          Notas o comprobante{' '}
+                          <span className="text-slate-400 font-normal">(opcional)</span>
+                        </label>
+                        <textarea
+                          id="expense-notes"
+                          rows={2}
+                          maxLength={VALIDATION_LIMITS.EXPENSE_NOTES_MAX}
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder="N° de factura, remito o aclaraciones..."
+                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-none"
+                        />
+                      </div>
+
+                      {editingExpense && onDelete && (
+                        <div className="pt-3 border-t border-slate-200">
+                          {!confirmDelete ? (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDelete(true)}
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 hover:text-red-800"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Eliminar este registro
+                            </button>
+                          ) : (
+                            <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <p className="text-xs text-red-800">
+                                ¿Eliminar este gasto definitivamente?
+                              </p>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDelete(false)}
+                                  className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={handleDelete}
+                                  className="px-2.5 py-1.5 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800 disabled:opacity-50"
+                                >
+                                  Sí, eliminar
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Footer Navigation */}
+              <div className="px-6 py-4 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+                {step === 1 ? (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
+                  >
+                    Cancelar
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Atrás</span>
+                  </button>
+                )}
+
+                {step < 3 ? (
+                  <button
+                    key="next-step-btn"
+                    type="button"
+                    onClick={handleNextStep}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98]"
+                  >
+                    <span>Siguiente</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    key="save-expense-btn"
+                    type="button"
+                    disabled={saving}
+                    onClick={handleConfirmSave}
+                    className="px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
+                  >
+                    {saving ? 'Guardando...' : editingExpense ? 'Guardar cambios' : 'Guardar gasto'}
+                  </button>
+                )}
+              </div>
+            </form>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
+
