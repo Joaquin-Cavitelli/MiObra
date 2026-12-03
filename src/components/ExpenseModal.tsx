@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
   Trash2,
   X,
 } from 'lucide-react';
@@ -35,10 +36,10 @@ interface ExpenseModalProps {
 
 type ModalStep = 1 | 2 | 3;
 
-const STEPS: { id: ModalStep; label: string }[] = [
-  { id: 1, label: 'Concepto e importe' },
-  { id: 2, label: 'Estado y fecha' },
-  { id: 3, label: 'Detalle de obra' },
+const STEPS: { id: ModalStep; label: string; shortLabel: string }[] = [
+  { id: 1, label: 'Concepto e importe', shortLabel: 'Concepto' },
+  { id: 2, label: 'Estado y fecha', shortLabel: 'Fecha' },
+  { id: 3, label: 'Detalle de obra', shortLabel: 'Detalle' },
 ];
 
 export function ExpenseModal({
@@ -63,6 +64,7 @@ export function ExpenseModal({
     [stages],
   );
 
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<ModalStep>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [status, setStatus] = useState<ExpenseStatus>(defaultStatus);
@@ -108,6 +110,14 @@ export function ExpenseModal({
       setDirection(1);
       setConfirmDelete(false);
       setError(null);
+
+      // Focus only on desktop pointers to avoid triggering mobile virtual keyboard / zoom on open
+      const isDesktop =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(min-width: 640px) and (pointer: fine)').matches;
+      if (isDesktop) {
+        setTimeout(() => titleInputRef.current?.focus(), 60);
+      }
     }
   }, [open, editingExpense, defaultStatus, defaultCategory, defaultStage, safeCategories, safeStages]);
 
@@ -246,21 +256,26 @@ export function ExpenseModal({
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="expense-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+            className="bg-white w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
           >
+            {/* Mobile Sheet Handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+              <div className="w-10 h-1 rounded-full bg-slate-200" />
+            </div>
+
             {/* Header + Step Progress */}
             <div className="border-b border-slate-200 shrink-0">
-              <div className="flex items-center justify-between px-6 pt-4 pb-3">
+              <div className="flex items-center justify-between px-5 sm:px-6 pt-2.5 sm:pt-4 pb-3">
                 <div>
                   <h2 id="expense-modal-title" className="text-base font-semibold text-slate-900">
                     {editingExpense ? 'Editar gasto' : 'Registrar gasto'}
@@ -273,14 +288,14 @@ export function ExpenseModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Cerrar"
-                  className="p-2 -mr-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+                  className="p-2 -mr-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Clickable Step Tabs */}
-              <div className="grid grid-cols-3 px-6 pb-3 gap-2">
+              <div className="grid grid-cols-3 px-5 sm:px-6 pb-3 gap-2">
                 {STEPS.map((s) => {
                   const isCurrent = step === s.id;
                   const isCompleted = step > s.id;
@@ -311,7 +326,12 @@ export function ExpenseModal({
                               : 'text-slate-400'
                         }`}
                       >
-                        {s.id}. {s.label}
+                        <span className="sm:hidden">
+                          {s.id}. {s.shortLabel}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {s.id}. {s.label}
+                        </span>
                       </span>
                     </button>
                   );
@@ -320,7 +340,7 @@ export function ExpenseModal({
             </div>
 
             <form onSubmit={handleFormSubmit} noValidate className="flex-1 flex flex-col overflow-hidden">
-              <div className="p-6 overflow-y-auto overflow-x-hidden flex-1 space-y-4">
+              <div className="px-5 py-5 sm:p-6 overflow-y-auto overflow-x-hidden flex-1 space-y-4">
                 <AnimatePresence>
                   {error && (
                     <motion.div
@@ -354,15 +374,15 @@ export function ExpenseModal({
                           Nombre o concepto del gasto
                         </label>
                         <input
+                          ref={titleInputRef}
                           id="expense-title"
                           type="text"
                           required
                           maxLength={VALIDATION_LIMITS.EXPENSE_TITLE_MAX}
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
-                          placeholder="Ej: 30 bolsas de cemento, Certificación platea"
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-                          autoFocus
+                          placeholder="Ej: 30 bolsas de cemento"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                         />
                       </div>
 
@@ -376,13 +396,14 @@ export function ExpenseModal({
                         <input
                           id="expense-amount"
                           type="number"
+                          inputMode="decimal"
                           required
                           min="0.01"
                           step="any"
                           value={amount}
                           onChange={(e) => setAmount(e.target.value)}
                           placeholder="0.00"
-                          className="w-full px-3.5 py-2.5 text-base font-semibold font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] text-base font-semibold font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                         />
                       </div>
                     </motion.div>
@@ -402,11 +423,11 @@ export function ExpenseModal({
                         <span className="block text-sm font-medium text-slate-700">
                           ¿Es un gasto realizado o futuro?
                         </span>
-                        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+                        <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-lg">
                           <button
                             type="button"
                             onClick={() => setStatus('paid')}
-                            className={`relative flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[42px] ${
+                            className={`relative flex items-center justify-center gap-1.5 py-2.5 px-2.5 text-xs sm:text-sm font-medium rounded-md transition-colors min-h-[44px] ${
                               status === 'paid'
                                 ? 'text-emerald-800'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -425,7 +446,7 @@ export function ExpenseModal({
                           <button
                             type="button"
                             onClick={() => setStatus('planned')}
-                            className={`relative flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-md transition-colors min-h-[42px] ${
+                            className={`relative flex items-center justify-center gap-1.5 py-2.5 px-2.5 text-xs sm:text-sm font-medium rounded-md transition-colors min-h-[44px] ${
                               status === 'planned'
                                 ? 'text-amber-800'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -457,7 +478,7 @@ export function ExpenseModal({
                           required
                           value={date}
                           onChange={(e) => setDate(e.target.value)}
-                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] text-base sm:text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                         />
                       </div>
                     </motion.div>
@@ -481,18 +502,21 @@ export function ExpenseModal({
                           >
                             Etapa de obra
                           </label>
-                          <select
-                            id="expense-stage"
-                            value={stage}
-                            onChange={(e) => setStage(e.target.value)}
-                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-                          >
-                            {stageOptions.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="relative">
+                            <select
+                              id="expense-stage"
+                              value={stage}
+                              onChange={(e) => setStage(e.target.value)}
+                              className="w-full appearance-none pl-3.5 pr-9 py-2.5 min-h-[46px] text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                            >
+                              {stageOptions.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
                         </div>
 
                         <div className="space-y-1.5">
@@ -502,18 +526,21 @@ export function ExpenseModal({
                           >
                             Rubro
                           </label>
-                          <select
-                            id="expense-category"
-                            value={category}
-                            onChange={(e) => setCategory(e.target.value)}
-                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-                          >
-                            {categoryOptions.map((cat) => (
-                              <option key={cat} value={cat}>
-                                {cat}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="relative">
+                            <select
+                              id="expense-category"
+                              value={category}
+                              onChange={(e) => setCategory(e.target.value)}
+                              className="w-full appearance-none pl-3.5 pr-9 py-2.5 min-h-[46px] text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                            >
+                              {categoryOptions.map((cat) => (
+                                <option key={cat} value={cat}>
+                                  {cat}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
                         </div>
                       </div>
 
@@ -532,7 +559,7 @@ export function ExpenseModal({
                           value={vendor}
                           onChange={(e) => setVendor(e.target.value)}
                           placeholder="Ej: Corralón Sur, Cuadrilla García"
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                          className="w-full px-3.5 py-2.5 min-h-[46px] text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
                         />
                       </div>
 
@@ -551,7 +578,7 @@ export function ExpenseModal({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder="N° de factura, remito o aclaraciones..."
-                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-none"
+                          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-none"
                         />
                       </div>
 
@@ -598,12 +625,12 @@ export function ExpenseModal({
               </div>
 
               {/* Footer Navigation */}
-              <div className="px-6 py-4 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
                 {step === 1 ? (
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
+                    className="flex-1 sm:flex-initial px-4 py-2.5 min-h-[44px] text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
                   >
                     Cancelar
                   </button>
@@ -611,7 +638,7 @@ export function ExpenseModal({
                   <button
                     type="button"
                     onClick={handlePrevStep}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-all active:scale-[0.98]"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Atrás</span>
@@ -623,7 +650,7 @@ export function ExpenseModal({
                     key="next-step-btn"
                     type="button"
                     onClick={handleNextStep}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98]"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98]"
                   >
                     <span>Siguiente</span>
                     <ArrowRight className="w-4 h-4" />
@@ -634,7 +661,7 @@ export function ExpenseModal({
                     type="button"
                     disabled={saving}
                     onClick={handleConfirmSave}
-                    className="px-4 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
+                    className="flex-1 sm:flex-initial px-4 py-2.5 min-h-[44px] text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.98] disabled:opacity-50"
                   >
                     {saving ? 'Guardando...' : editingExpense ? 'Guardar cambios' : 'Guardar gasto'}
                   </button>
@@ -647,4 +674,5 @@ export function ExpenseModal({
     </AnimatePresence>
   );
 }
+
 
