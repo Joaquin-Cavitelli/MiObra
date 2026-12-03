@@ -1,0 +1,275 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado del usuario propietario de las obras",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del usuario",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico verificado",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación del perfil (ServerTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización del perfil (ServerTimestamp)"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Obra o proyecto de construcción con moneda, rubros y etapas configurables",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nombre de la obra",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "description": "Dirección o referencia de la obra",
+          "maxLength": 140
+        },
+        "currency": {
+          "type": "string",
+          "description": "Código de moneda de la obra",
+          "enum": ["ARS", "USD", "EUR", "MXN", "CLP", "COP", "PEN", "UYU"]
+        },
+        "totalBudget": {
+          "type": "number",
+          "description": "Campo numérico de referencia opcional"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Rubros configurados para la obra (por defecto: Materiales, Mano de obra, Herramientas)"
+        },
+        "stages": {
+          "type": "array",
+          "description": "Etapas de obra configuradas"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID del propietario de la obra",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de creación en servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de última actualización en servidor"
+        }
+      },
+      "required": [
+        "name",
+        "location",
+        "currency",
+        "totalBudget",
+        "categories",
+        "stages",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Registro de gasto realizado o gasto futuro proyectado de una obra, clasificado por rubro y etapa",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "ID de la obra asociada",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID del propietario de la obra",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concepto o descripción del gasto",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Rubro de obra configurable",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "stage": {
+          "type": "string",
+          "description": "Etapa de obra configurable",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado del gasto: realizado (paid) o futuro/pendiente (planned)",
+          "enum": ["paid", "planned"]
+        },
+        "amount": {
+          "type": "number",
+          "description": "Monto del gasto (mayor a 0)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Fecha de pago o fecha estimada de vencimiento (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "vendor": {
+          "type": "string",
+          "description": "Proveedor, corralón o contratista",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notas adicionales o número de comprobante",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de creación en servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de actualización en servidor"
+        }
+      },
+      "required": [
+        "projectId",
+        "ownerId",
+        "title",
+        "category",
+        "stage",
+        "status",
+        "amount",
+        "date",
+        "vendor",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletEntry": {
+      "title": "WalletEntry",
+      "description": "Ingreso o aporte de dinero juntado para la billetera de la obra",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "ID de la obra asociada",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID del propietario de la obra",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Origen o descripción del dinero ingresado (ej: Ahorro mes, Adelanto)",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "amount": {
+          "type": "number",
+          "description": "Monto ingresado (mayor a 0)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Fecha del ingreso (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notas opcionales",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de creación en servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de actualización en servidor"
+        }
+      },
+      "required": [
+        "projectId",
+        "ownerId",
+        "title",
+        "amount",
+        "date",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado del usuario autenticado"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Obras registradas por el usuario"
+    },
+    "/projects/{projectId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Gastos realizados y futuros gastos asociados a una obra"
+    },
+    "/projects/{projectId}/walletEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/WalletEntry" },
+      "description": "Aportes de dinero juntado en la billetera de la obra"
+    }
+  }
+}

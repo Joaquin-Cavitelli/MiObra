@@ -1,0 +1,8 @@
+{
+  "name": "ObraControl",
+  "description": "Aplicación web sencilla e intuitiva para registrar gastos realizados y futuros gastos de tu obra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
