@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Download, GripVertical, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { PWAInstallCard } from './PWAInstallCard';
 import {
   CURRENCIES,
   CurrencyCode,
@@ -797,6 +798,9 @@ export function ProjectConfigView({
           <span>Exportar CSV</span>
         </button>
       </div>
+
+      {/* Install App on Device */}
+      <PWAInstallCard />
     </div>
   );
 }
