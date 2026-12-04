@@ -261,8 +261,8 @@ function EditableListSection({
   return (
     <section className="space-y-3.5">
       <div className="px-1">
-        <h3 className="text-[15px] sm:text-base font-semibold text-[#171717]">{title}</h3>
-        <p className="text-xs text-[#777777] mt-0.5">{description}</p>
+        <h3 className="text-[17px] font-semibold text-[#202426]">{title}</h3>
+        <p className="text-xs text-[#747E80] mt-0.5">{description}</p>
       </div>
 
       <AnimatePresence>
@@ -272,7 +272,7 @@ function EditableListSection({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="p-3 bg-red-50 border border-red-200 rounded-[16px] text-xs text-red-700"
+            className="p-3 bg-[#DF7777]/12 border border-[#DF7777]/30 rounded-[12px] text-xs text-[#B64545]"
           >
             {error}
           </motion.div>
@@ -306,12 +306,12 @@ function EditableListSection({
                   onDragOver={(e) => handleDragOver(e, index)}
                   onDrop={(e) => handleDrop(e, index)}
                   onDragEnd={handleDragEnd}
-                  className={`w-full bg-white border rounded-[20px] p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.025)] transition-all select-none ${
+                  className={`w-full bg-white border rounded-[16px] p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 shadow-[0_4px_16px_rgba(30,50,45,0.035)] transition-all select-none ${
                     isDragging
-                      ? 'opacity-50 border-[#DCDCDC] scale-[0.99]'
+                      ? 'opacity-50 border-[#D8E0E2] scale-[0.99]'
                       : isDropTarget
-                        ? 'border-[#118653] bg-[#E4F3EC]/50 ring-2 ring-[#118653]/15'
-                        : 'border-[#EEEEEE] hover:border-[#DCDCDC]'
+                        ? 'border-[#429D80] bg-[#E3F1EC]/55 ring-2 ring-[#429D80]/15'
+                        : 'border-[#EDF0F1] hover:border-[#D8E0E2]'
                   } ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -330,7 +330,7 @@ function EditableListSection({
                               setEditingIndex(null);
                             }
                           }}
-                          className="flex-1 px-3.5 py-1.5 min-h-[38px] text-base sm:text-sm bg-[#F7F7F7] border border-[#118653] rounded-[14px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#118653]/15"
+                          className="flex-1 px-3.5 py-1.5 min-h-[38px] text-base sm:text-sm bg-[#F8FAFB] border border-[#429D80] rounded-[12px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#429D80]/15"
                           autoFocus
                         />
                         <button
@@ -338,7 +338,7 @@ function EditableListSection({
                           disabled={busy}
                           onClick={() => commitEdit(index)}
                           aria-label="Guardar nombre"
-                          className="w-8 h-8 text-[#118653] bg-[#E4F3EC] hover:bg-[#d3ecdf] rounded-full transition-colors flex items-center justify-center shrink-0"
+                          className="w-8 h-8 text-[#287F66] bg-[#E3F1EC] hover:bg-[#d3eae1] rounded-[10px] transition-colors flex items-center justify-center shrink-0"
                         >
                           <Check className="w-4 h-4" strokeWidth={1.75} />
                         </button>
@@ -347,7 +347,7 @@ function EditableListSection({
                           disabled={busy}
                           onClick={() => setEditingIndex(null)}
                           aria-label="Cancelar edición"
-                          className="w-8 h-8 text-[#777777] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full transition-colors flex items-center justify-center shrink-0"
+                          className="w-8 h-8 text-[#747E80] bg-[#F8FAFB] hover:bg-[#EDF0F1] rounded-[10px] transition-colors flex items-center justify-center shrink-0"
                         >
                           <X className="w-4 h-4" strokeWidth={1.75} />
                         </button>
@@ -363,15 +363,15 @@ function EditableListSection({
                             disabled={!canDrag}
                             aria-label={`Arrastrar ${item} para reordenar`}
                             title="Arrastrar para cambiar el orden"
-                            className="p-1 -ml-1 text-[#A0A0A0] hover:text-[#171717] touch-none cursor-grab active:cursor-grabbing disabled:opacity-30 shrink-0"
+                            className="p-1 -ml-1 text-[#A5ADAE] hover:text-[#202426] touch-none cursor-grab active:cursor-grabbing disabled:opacity-30 shrink-0"
                           >
                             <GripVertical className="w-4 h-4" strokeWidth={1.75} />
                           </button>
-                          <span className="text-xs font-mono text-[#A0A0A0] tabular-nums w-5 shrink-0">
+                          <span className="text-xs font-mono text-[#A5ADAE] tabular-nums w-5 shrink-0">
                             {index + 1}.
                           </span>
-                          <span className="text-sm font-medium text-[#171717] truncate">{item}</span>
-                          <span className="text-xs text-[#A0A0A0] font-mono tabular-nums shrink-0">
+                          <span className="text-sm font-medium text-[#202426] truncate">{item}</span>
+                          <span className="text-xs text-[#A5ADAE] font-mono tabular-nums shrink-0">
                             · {count} {count === 1 ? 'gasto' : 'gastos'}
                           </span>
                         </div>
@@ -383,7 +383,7 @@ function EditableListSection({
                             onClick={() => commitReorder(index, index - 1)}
                             aria-label="Subir"
                             title="Subir"
-                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                            className="w-8 h-8 text-[#747E80] hover:text-[#202426] bg-[#F8FAFB] hover:bg-[#EDF0F1] rounded-[10px] disabled:opacity-30 transition-colors flex items-center justify-center"
                           >
                             <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
@@ -393,7 +393,7 @@ function EditableListSection({
                             onClick={() => commitReorder(index, index + 1)}
                             aria-label="Bajar"
                             title="Bajar"
-                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                            className="w-8 h-8 text-[#747E80] hover:text-[#202426] bg-[#F8FAFB] hover:bg-[#EDF0F1] rounded-[10px] disabled:opacity-30 transition-colors flex items-center justify-center"
                           >
                             <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
@@ -403,7 +403,7 @@ function EditableListSection({
                             onClick={() => startEdit(index)}
                             aria-label="Editar nombre"
                             title="Editar nombre"
-                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full transition-colors flex items-center justify-center"
+                            className="w-8 h-8 text-[#747E80] hover:text-[#202426] bg-[#F8FAFB] hover:bg-[#EDF0F1] rounded-[10px] transition-colors flex items-center justify-center"
                           >
                             <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
@@ -417,7 +417,7 @@ function EditableListSection({
                                 ? 'Debe existir al menos una opción'
                                 : 'Eliminar'
                             }
-                            className="w-8 h-8 text-[#777777] hover:text-red-700 bg-[#F7F7F7] hover:bg-red-50 rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                            className="w-8 h-8 text-[#747E80] hover:text-[#B64545] bg-[#F8FAFB] hover:bg-[#DF7777]/15 rounded-[10px] disabled:opacity-30 transition-colors flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
@@ -433,9 +433,9 @@ function EditableListSection({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.15 }}
-                        className="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-[16px] space-y-2.5"
+                        className="p-3.5 bg-[#E6A45B]/12 border border-[#E6A45B]/30 rounded-[12px] space-y-2.5"
                       >
-                        <p className="text-xs text-amber-900">
+                        <p className="text-xs text-[#202426]">
                           Hay <strong>{count}</strong>{' '}
                           {count === 1 ? 'gasto asignado' : 'gastos asignados'} a{' '}
                           <strong>{item}</strong>. Elige a qué opción moverlos antes de eliminar:
@@ -444,7 +444,7 @@ function EditableListSection({
                           <select
                             value={reassignTarget}
                             onChange={(e) => setReassignTarget(e.target.value)}
-                            className="flex-1 px-3.5 py-2 text-base sm:text-xs bg-white border border-amber-300 rounded-[14px] focus:outline-none"
+                            className="flex-1 px-3.5 py-2 text-base sm:text-xs bg-white border border-[#E6A45B]/45 rounded-[12px] focus:outline-none"
                           >
                             {localItems
                               .filter((_, i) => i !== index)
@@ -458,7 +458,7 @@ function EditableListSection({
                             <button
                               type="button"
                               onClick={() => setDeletingIndex(null)}
-                              className="px-3.5 py-1.5 text-xs font-medium text-[#171717] bg-white border border-[#EEEEEE] rounded-full hover:bg-[#F7F7F7] active:scale-95 transition-all"
+                              className="px-3.5 py-1.5 text-xs font-medium text-[#202426] bg-white border border-[#EDF0F1] rounded-[10px] hover:bg-[#F8FAFB] active:scale-95 transition-all"
                             >
                               Cancelar
                             </button>
@@ -466,7 +466,7 @@ function EditableListSection({
                               type="button"
                               disabled={busy}
                               onClick={() => confirmDelete(index)}
-                              className="px-3.5 py-1.5 text-xs font-medium text-white bg-red-600 rounded-full hover:bg-red-700 active:scale-95 transition-all disabled:opacity-50"
+                              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DF7777] rounded-[10px] hover:bg-[#c85f5f] active:scale-95 transition-all disabled:opacity-50"
                             >
                               Mover y eliminar
                             </button>
@@ -484,7 +484,7 @@ function EditableListSection({
 
       <form
         onSubmit={handleAdd}
-        className="w-full bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[20px] p-3 flex gap-2"
+        className="w-full bg-white border border-[#EDF0F1] shadow-[0_4px_16px_rgba(30,50,45,0.035)] rounded-[16px] p-3 flex gap-2"
       >
         <input
           type="text"
@@ -492,12 +492,12 @@ function EditableListSection({
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
+          className="flex-1 px-3.5 h-[42px] text-base sm:text-sm bg-[#F8FAFB] border border-[#EDF0F1] rounded-[12px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#429D80]/15 focus:border-[#429D80]"
         />
         <button
           type="submit"
           disabled={busy || !newItem.trim()}
-          className="inline-flex items-center gap-1.5 px-5 h-[44px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 h-[42px] text-sm font-semibold text-white bg-[#429D80] hover:bg-[#287F66] rounded-[10px] active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" strokeWidth={1.75} />
           <span>{addLabel}</span>
@@ -654,24 +654,24 @@ export function ProjectConfigView({
       </div>
 
       {/* General Project Info */}
-      <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#EEEEEE]">
-          <h3 className="text-[15px] font-semibold text-[#171717]">Datos generales de la obra</h3>
-          <p className="text-xs text-[#777777] mt-0.5">
+      <div className="bg-white border border-[#EDF0F1] shadow-[0_4px_16px_rgba(30,50,45,0.035)] rounded-[18px] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#EDF0F1]">
+          <h3 className="text-[17px] font-semibold text-[#202426]">Datos generales de la obra</h3>
+          <p className="text-xs text-[#747E80] mt-0.5">
             Ajusta el nombre, ubicación o moneda de esta obra.
           </p>
         </div>
 
         <form onSubmit={handleSaveGeneral} className="p-6 space-y-5">
           {infoError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-[14px] text-xs text-red-700">
+            <div className="p-3 bg-[#DF7777]/12 border border-[#DF7777]/30 rounded-[12px] text-xs text-[#B64545]">
               {infoError}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cfg-name" className="block text-xs font-medium text-[#777777]">
+              <label htmlFor="cfg-name" className="block text-xs font-medium text-[#747E80]">
                 Nombre de la obra
               </label>
               <input
@@ -681,12 +681,12 @@ export function ProjectConfigView({
                 maxLength={VALIDATION_LIMITS.PROJECT_NAME_MAX}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
+                className="w-full px-3.5 h-[42px] text-base sm:text-sm bg-[#F8FAFB] border border-[#EDF0F1] rounded-[12px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#429D80]/15 focus:border-[#429D80]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cfg-location" className="block text-xs font-medium text-[#777777]">
+              <label htmlFor="cfg-location" className="block text-xs font-medium text-[#747E80]">
                 Ubicación o referencia
               </label>
               <input
@@ -695,19 +695,19 @@ export function ProjectConfigView({
                 maxLength={VALIDATION_LIMITS.PROJECT_LOCATION_MAX}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
+                className="w-full px-3.5 h-[42px] text-base sm:text-sm bg-[#F8FAFB] border border-[#EDF0F1] rounded-[12px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#429D80]/15 focus:border-[#429D80]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cfg-currency" className="block text-xs font-medium text-[#777777]">
+              <label htmlFor="cfg-currency" className="block text-xs font-medium text-[#747E80]">
                 Moneda
               </label>
               <select
                 id="cfg-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
+                className="w-full px-3.5 h-[42px] text-base sm:text-sm bg-[#F8FAFB] border border-[#EDF0F1] rounded-[12px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#429D80]/15 focus:border-[#429D80]"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -718,33 +718,33 @@ export function ProjectConfigView({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#EEEEEE]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#EDF0F1]">
             <div>
               {!confirmDeleteProject ? (
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteProject(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 hover:text-red-800"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B64545] hover:text-[#963636]"
                 >
                   <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                   Eliminar esta obra
                 </button>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-red-700">
+                  <span className="text-xs text-[#B64545]">
                     ¿Seguro? Se borrarán todos sus gastos.
                   </span>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteProject(false)}
-                    className="px-3.5 py-1.5 text-xs font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] rounded-full hover:bg-[#EEEEEE]"
+                    className="px-3.5 py-1.5 text-xs font-medium text-[#202426] bg-[#F8FAFB] border border-[#EDF0F1] rounded-[10px] hover:bg-[#EDF0F1]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteProject(project.id)}
-                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-red-600 rounded-full hover:bg-red-700"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DF7777] rounded-[10px] hover:bg-[#c85f5f]"
                   >
                     Confirmar borrado
                   </button>
@@ -760,7 +760,7 @@ export function ProjectConfigView({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.16 }}
-                    className="text-xs font-medium text-[#087448]"
+                    className="text-xs font-semibold text-[#287F66]"
                   >
                     Cambios guardados
                   </motion.span>
@@ -769,7 +769,7 @@ export function ProjectConfigView({
               <button
                 type="submit"
                 disabled={savingInfo}
-                className="px-5 h-[44px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all disabled:opacity-50"
+                className="px-5 h-[42px] text-sm font-semibold text-white bg-[#429D80] hover:bg-[#287F66] rounded-[10px] active:scale-[0.98] transition-all disabled:opacity-50"
               >
                 {savingInfo ? 'Guardando...' : 'Guardar datos de obra'}
               </button>
@@ -779,10 +779,10 @@ export function ProjectConfigView({
       </div>
 
       {/* Export Data */}
-      <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#EDF0F1] shadow-[0_4px_16px_rgba(30,50,45,0.035)] rounded-[18px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-[15px] font-semibold text-[#171717]">Exportar registros</h3>
-          <p className="text-xs text-[#777777] mt-0.5">
+          <h3 className="text-[17px] font-semibold text-[#202426]">Exportar registros</h3>
+          <p className="text-xs text-[#747E80] mt-0.5">
             {expenses.length > 0
               ? `Descarga los ${expenses.length} ${expenses.length === 1 ? 'gasto registrado' : 'gastos registrados'} en formato CSV para abrir en Excel o Google Sheets.`
               : 'Registra al menos un gasto para poder exportar el detalle en CSV.'}
@@ -792,7 +792,7 @@ export function ProjectConfigView({
           type="button"
           disabled={expenses.length === 0}
           onClick={onExportCsv}
-          className="inline-flex items-center justify-center gap-2 px-5 h-[42px] text-sm font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] hover:bg-[#EEEEEE] rounded-full active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 h-[40px] text-sm font-medium text-[#202426] bg-[#F8FAFB] border border-[#EDF0F1] hover:bg-[#EDF0F1] rounded-[10px] active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
         >
           <Download className="w-4 h-4" strokeWidth={1.75} />
           <span>Exportar CSV</span>

@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-primary: #118653;
-  --color-primary-dark: #087448;
-  --color-primary-light: #e4f3ec;
-  --color-bg: #f2f2f2;
+  --font-sans: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-primary: #429d80;
+  --color-primary-dark: #287f66;
+  --color-primary-light: #e3f1ec;
+  --color-sidebar: #429d80;
+  --color-sidebar-active: #318d73;
+  --color-bg: #f1f5f7;
   --color-surface: #ffffff;
-  --color-surface-soft: #f7f7f7;
-  --color-text-primary: #171717;
-  --color-text-secondary: #777777;
-  --color-text-muted: #a0a0a0;
-  --color-border-subtle: #eeeeee;
+  --color-surface-soft: #f8fafb;
+  --color-text-primary: #202426;
+  --color-text-secondary: #747e80;
+  --color-text-muted: #a5adae;
+  --color-border-subtle: #edf0f1;
 }
 
 @layer base {
@@ -28,8 +30,8 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f2f2f2;
-    color: #171717;
+    background-color: #f1f5f7;
+    color: #202426;
   }
 
   *,
