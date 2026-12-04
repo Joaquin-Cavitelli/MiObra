@@ -383,39 +383,45 @@ export function Dashboard() {
     ];
 
     return (
-      <div className="flex flex-col h-full bg-white border-r border-slate-200">
-        <div className="px-5 h-16 flex items-center justify-between border-b border-slate-200 shrink-0">
+      <div
+        className={`flex flex-col h-full bg-white ${
+          scope === 'desktop'
+            ? 'rounded-[24px] border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)]'
+            : 'rounded-r-[24px] border-r border-[#EEEEEE] shadow-[0_12px_40px_rgba(0,0,0,0.08)]'
+        }`}
+      >
+        <div className="px-5 h-16 flex items-center justify-between border-b border-[#EEEEEE] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-md bg-slate-900 text-white flex items-center justify-center shrink-0">
-              <Building2 className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-full bg-[#118653] text-white flex items-center justify-center shrink-0">
+              <Building2 className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-900 truncate">
+            <span className="text-[17px] font-semibold tracking-tight text-[#171717] truncate">
               ObraControl
             </span>
           </div>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-2 -mr-2 text-slate-500 hover:text-slate-900"
+            className="lg:hidden w-9 h-9 -mr-1 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full flex items-center justify-center transition-colors"
             aria-label="Cerrar menú"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6">
           {activeProject && (
             <>
               {/* Active Obra Header */}
-              <div className="px-2.5 pb-3 border-b border-slate-100 space-y-2">
+              <div className="px-2.5 pb-4 border-b border-[#EEEEEE] space-y-1.5">
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-400">Obra activa</p>
+                  <p className="text-[11px] font-medium text-[#A0A0A0]">Obra activa</p>
                   {projects.length > 1 ? (
                     <select
                       aria-label="Seleccionar obra"
                       value={activeProject.id}
                       onChange={(e) => selectProject(e.target.value)}
-                      className="mt-1 w-full px-2.5 py-1.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                      className="mt-1.5 w-full px-3 py-2 text-sm font-semibold text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
                     >
                       {projects.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -424,12 +430,12 @@ export function Dashboard() {
                       ))}
                     </select>
                   ) : (
-                    <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                    <p className="text-sm font-semibold text-[#171717] truncate mt-0.5">
                       {activeProject.name}
                     </p>
                   )}
                   {activeProject.location && (
-                    <p className="text-xs text-slate-500 truncate mt-0.5">
+                    <p className="text-xs text-[#777777] truncate mt-0.5">
                       {activeProject.location}
                     </p>
                   )}
@@ -437,7 +443,7 @@ export function Dashboard() {
               </div>
 
               {/* Primary Views */}
-              <nav className="space-y-1" aria-label="Vistas principales">
+              <nav className="space-y-1.5" aria-label="Vistas principales">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -445,26 +451,26 @@ export function Dashboard() {
                       key={item.id}
                       type="button"
                       onClick={() => handleSidebarViewSelect(item.id)}
-                      className={`relative w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-between gap-2 active:scale-[0.99] ${
-                        item.active ? 'text-white' : 'text-slate-700 hover:bg-slate-100'
+                      className={`relative w-full text-left px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors flex items-center justify-between gap-2 active:scale-[0.99] ${
+                        item.active ? 'text-white' : 'text-[#777777] hover:text-[#171717] hover:bg-[#F7F7F7]'
                       }`}
                     >
                       {item.active && (
                         <motion.span
                           layoutId={`sidebar-active-bg-${scope}`}
                           transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                          className="absolute inset-0 bg-slate-900 rounded-lg"
+                          className="absolute inset-0 bg-[#118653] rounded-full shadow-[0_2px_6px_rgba(17,134,83,0.18)]"
                           aria-hidden="true"
                         />
                       )}
                       <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                         <span className="truncate">{item.label}</span>
                       </span>
                       {typeof item.count === 'number' && (
                         <span
                           className={`relative z-10 text-xs font-mono tabular-nums shrink-0 ${
-                            item.active ? 'text-slate-300' : 'text-slate-400'
+                            item.active ? 'text-white/85' : 'text-[#A0A0A0]'
                           }`}
                         >
                           {item.count}
@@ -478,19 +484,19 @@ export function Dashboard() {
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-200 space-y-3 shrink-0">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-900 truncate">
+        <div className="p-4 border-t border-[#EEEEEE] space-y-3 shrink-0">
+          <div className="min-w-0 px-1">
+            <p className="text-sm font-medium text-[#171717] truncate">
               {user?.displayName || 'Propietario'}
             </p>
-            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+            <p className="text-xs text-[#777777] truncate">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={logout}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg active:scale-[0.98] transition-all"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 h-[40px] text-xs font-medium text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full active:scale-[0.98] transition-all"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
             Cerrar sesión
           </button>
         </div>
@@ -499,9 +505,9 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex">
+    <div className="min-h-screen bg-[#F2F2F2] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-72 shrink-0 p-4 pr-0 sticky top-0 h-screen">
         {renderSidebar('desktop')}
       </aside>
 
@@ -514,7 +520,7 @@ export function Dashboard() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+              className="fixed inset-0 bg-[#171717]/35 backdrop-blur-[1px]"
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
@@ -522,7 +528,7 @@ export function Dashboard() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-72 max-w-[85vw] h-full z-10 shadow-xl"
+              className="relative w-72 max-w-[85vw] h-full z-10"
             >
               {renderSidebar('mobile')}
             </motion.div>
@@ -533,16 +539,16 @@ export function Dashboard() {
       {/* Main Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Main Content Viewport */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
           {/* Mobile-only Drawer Toggle Bar (hidden on desktop) */}
           <div className="lg:hidden flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 min-h-[40px]"
+              className="inline-flex items-center gap-2 px-4 h-[42px] text-sm font-medium text-[#171717] bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-full hover:bg-[#F7F7F7]"
               aria-label="Abrir menú"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-4 h-4 text-[#118653]" strokeWidth={1.75} />
               <span className="truncate max-w-[220px]">
                 {activeProject ? activeProject.name : 'Menú'}
               </span>
@@ -552,21 +558,24 @@ export function Dashboard() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-24 bg-white border border-slate-200 rounded-xl animate-pulse" />
+                  <div
+                    key={i}
+                    className="h-24 bg-white border border-[#EEEEEE] rounded-[24px] animate-pulse"
+                  />
                 ))}
               </div>
-              <div className="h-64 bg-white border border-slate-200 rounded-xl animate-pulse" />
+              <div className="h-64 bg-white border border-[#EEEEEE] rounded-[24px] animate-pulse" />
             </div>
           ) : !activeProject ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 text-center max-w-xl mx-auto mt-8 space-y-5">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto">
-                <Building2 className="w-6 h-6" />
+            <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] p-8 sm:p-12 text-center max-w-xl mx-auto mt-8 space-y-5">
+              <div className="w-12 h-12 rounded-full bg-[#E4F3EC] text-[#118653] flex items-center justify-center mx-auto">
+                <Building2 className="w-6 h-6" strokeWidth={1.75} />
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl font-semibold text-slate-900">
+                <h2 className="text-xl font-semibold text-[#171717]">
                   Crea tu primera obra para comenzar
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#777777]">
                   Define el nombre de tu proyecto, la moneda y el presupuesto estimado (opcional)
                   para empezar a registrar gastos realizados y futuros pagos por etapa y rubro.
                 </p>
@@ -578,7 +587,7 @@ export function Dashboard() {
                     setEditingProject(null);
                     setProjectModalOpen(true);
                   }}
-                  className="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto px-6 h-[44px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition-colors"
                 >
                   Crear mi primera obra
                 </button>
@@ -586,7 +595,7 @@ export function Dashboard() {
                   type="button"
                   disabled={creatingSample}
                   onClick={handleCreateSample}
-                  className="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors min-h-[44px] disabled:opacity-50"
+                  className="w-full sm:w-auto px-6 h-[44px] text-sm font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] hover:bg-[#EEEEEE] rounded-full transition-colors disabled:opacity-50"
                 >
                   {creatingSample ? 'Cargando ejemplo...' : 'Cargar obra de ejemplo'}
                 </button>
@@ -597,75 +606,57 @@ export function Dashboard() {
               {/* Financial KPI Strip */}
               <section
                 aria-label="Resumen financiero de la obra"
-                className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+                className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] overflow-hidden"
               >
-                <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-                  <div className="p-4 sm:p-5 space-y-1">
-                    <span className="text-xs font-medium text-slate-500">Gastado hasta hoy</span>
-                    <div className="text-xl sm:text-2xl font-semibold font-mono text-slate-900 tabular-nums truncate">
+                <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EEEEEE]">
+                  <div className="p-5 sm:p-6 space-y-1.5">
+                    <span className="text-xs font-medium text-[#777777]">Gastado hasta hoy</span>
+                    <div className="text-[22px] sm:text-[26px] font-normal font-mono text-[#171717] tabular-nums truncate">
                       {formatMoney(metrics.paidTotal, activeProject.currency)}
                     </div>
-                    <p className="text-xs text-emerald-700 font-medium">
-                      {metrics.paidCount} {metrics.paidCount === 1 ? 'pago realizado' : 'pagos realizados'}
-                    </p>
                   </div>
 
-                  <div className="p-4 sm:p-5 space-y-1 border-l border-slate-200 lg:border-l-0">
-                    <span className="text-xs font-medium text-slate-500">Futuros gastos</span>
-                    <div className="text-xl sm:text-2xl font-semibold font-mono text-slate-900 tabular-nums truncate">
+                  <div className="p-5 sm:p-6 space-y-1.5 border-l border-[#EEEEEE] lg:border-l-0">
+                    <span className="text-xs font-medium text-[#777777]">Futuros gastos</span>
+                    <div className="text-[22px] sm:text-[26px] font-normal font-mono text-[#171717] tabular-nums truncate">
                       {formatMoney(metrics.plannedTotal, activeProject.currency)}
                     </div>
-                    <p
-                      className={`text-xs font-medium ${
-                        metrics.overdueCount > 0 ? 'text-red-700' : 'text-amber-700'
-                      }`}
-                    >
-                      {metrics.plannedCount}{' '}
-                      {metrics.plannedCount === 1 ? 'pendiente' : 'pendientes'}
-                      {metrics.overdueCount > 0 ? ` · ${metrics.overdueCount} vencidos` : ''}
-                    </p>
                   </div>
 
-                  <div className="p-4 sm:p-5 space-y-1">
-                    <span className="text-xs font-medium text-slate-500">Total proyectado</span>
-                    <div className="text-xl sm:text-2xl font-semibold font-mono text-slate-900 tabular-nums truncate">
+                  <div className="p-5 sm:p-6 space-y-1.5">
+                    <span className="text-xs font-medium text-[#777777]">Total proyectado</span>
+                    <div className="text-[22px] sm:text-[26px] font-normal font-mono text-[#171717] tabular-nums truncate">
                       {formatMoney(metrics.projectedTotal, activeProject.currency)}
                     </div>
-                    <p className="text-xs text-slate-500">Pagado + compromisos futuros</p>
                   </div>
 
-                  <div className="p-4 sm:p-5 space-y-1 border-l border-slate-200 lg:border-l-0">
+                  <div className="p-5 sm:p-6 space-y-1.5 border-l border-[#EEEEEE] lg:border-l-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-slate-500">Billetera</span>
+                      <span className="text-xs font-medium text-[#777777]">Billetera</span>
                       <button
                         type="button"
                         onClick={() => {
                           setEditingWalletEntry(null);
                           setWalletModalOpen(true);
                         }}
-                        className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                        className="text-xs font-medium text-[#118653] hover:text-[#087448] hover:underline shrink-0"
                       >
                         + Agregar
                       </button>
                     </div>
                     {walletEntries.length > 0 ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('wallet')}
-                          className={`text-left text-xl sm:text-2xl font-semibold font-mono tabular-nums truncate block w-full hover:opacity-80 ${
-                            metrics.walletBalance < 0 ? 'text-red-700' : 'text-emerald-700'
-                          }`}
-                        >
-                          {formatMoney(metrics.walletBalance, activeProject.currency)}
-                        </button>
-                        <p className="text-xs text-slate-500 font-mono tabular-nums">
-                          Juntado: {formatMoney(metrics.walletTotal, activeProject.currency)}
-                        </p>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('wallet')}
+                        className={`text-left text-[22px] sm:text-[26px] font-normal font-mono tabular-nums truncate block w-full hover:opacity-80 ${
+                          metrics.walletBalance < 0 ? 'text-red-700' : 'text-[#118653]'
+                        }`}
+                      >
+                        {formatMoney(metrics.walletBalance, activeProject.currency)}
+                      </button>
                     ) : (
                       <>
-                        <div className="text-xl sm:text-2xl font-semibold font-mono text-slate-400 tabular-nums">
+                        <div className="text-[22px] sm:text-[26px] font-normal font-mono text-[#A0A0A0] tabular-nums truncate">
                           {formatMoney(metrics.walletBalance, activeProject.currency)}
                         </div>
                         <button
@@ -674,7 +665,7 @@ export function Dashboard() {
                             setEditingWalletEntry(null);
                             setWalletModalOpen(true);
                           }}
-                          className="text-xs font-medium text-blue-700 hover:underline"
+                          className="text-xs font-medium text-[#118653] hover:text-[#087448] hover:underline"
                         >
                           Agregar a billetera
                         </button>
@@ -684,13 +675,13 @@ export function Dashboard() {
                 </div>
 
                 {metrics.walletTotal > 0 && (
-                  <div className="px-5 py-3 bg-slate-50/70 border-t border-slate-200 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="px-6 py-3.5 bg-[#F7F7F7] border-t border-[#EEEEEE] space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#777777] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className={`w-2.5 h-2.5 rounded-sm inline-block ${
-                              metrics.walletBalance < 0 ? 'bg-red-500' : 'bg-emerald-600'
+                            className={`w-2.5 h-2.5 rounded-full inline-block ${
+                              metrics.walletBalance < 0 ? 'bg-red-500' : 'bg-[#118653]'
                             }`}
                           />
                           <span>
@@ -700,12 +691,12 @@ export function Dashboard() {
                         {metrics.plannedTotal > 0 && (
                           <>
                             <span className="inline-flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
                               <span>
                                 Futuro: {Math.round((metrics.plannedTotal / metrics.walletTotal) * 100)}%
                               </span>
                             </span>
-                            <span className="font-semibold text-slate-800">
+                            <span className="font-semibold text-[#171717]">
                               · Total: {Math.round((metrics.projectedTotal / metrics.walletTotal) * 100)}%
                             </span>
                           </>
@@ -717,27 +708,27 @@ export function Dashboard() {
                           Los gastos realizados superan lo juntado en billetera
                         </span>
                       ) : metrics.plannedTotal > metrics.walletBalance ? (
-                        <span className="text-amber-800 font-medium">
+                        <span className="text-amber-700 font-medium">
                           Faltan {formatMoney(metrics.plannedTotal - metrics.walletBalance, activeProject.currency)} para cubrir futuros gastos
                         </span>
                       ) : (
-                        <span className="text-emerald-700 font-medium">
+                        <span className="text-[#087448] font-medium">
                           Saldo suficiente para gastos actuales y futuros
                         </span>
                       )}
                     </div>
-                    <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden flex">
+                    <div className="h-2 w-full bg-[#E8E8E8] rounded-full overflow-hidden flex">
                       {metrics.walletUsedPct > 0 && (
                         <div
                           className={`h-full transition-all duration-300 ease-out ${
-                            metrics.walletBalance < 0 ? 'bg-red-500' : 'bg-emerald-600'
+                            metrics.walletBalance < 0 ? 'bg-red-500' : 'bg-[#118653]'
                           }`}
                           style={{ width: `${metrics.walletUsedPct}%` }}
                         />
                       )}
                       {metrics.walletPlannedPct > 0 && (
                         <div
-                          className="h-full bg-amber-500 transition-all duration-300 ease-out"
+                          className="h-full bg-amber-400 transition-all duration-300 ease-out"
                           style={{ width: `${metrics.walletPlannedPct}%` }}
                         />
                       )}
@@ -749,8 +740,8 @@ export function Dashboard() {
               {/* Workspace Toolbar */}
               {activeTab === 'wallet' || activeTab === 'config' || activeTab === 'summary' ? null : (
                 <section className="space-y-3">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-[#E7E7E7]/80 rounded-full overflow-x-auto">
                       {(
                         [
                           { id: 'all', label: `Todos (${expenses.length})` },
@@ -762,17 +753,17 @@ export function Dashboard() {
                           key={tab.id}
                           type="button"
                           onClick={() => handleTabChange(tab.id)}
-                          className={`relative px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          className={`relative px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-full transition-colors whitespace-nowrap text-center shrink-0 ${
                             activeTab === tab.id
-                              ? 'text-slate-900'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'text-[#171717]'
+                              : 'text-[#777777] hover:text-[#171717]'
                           }`}
                         >
                           {activeTab === tab.id && (
                             <motion.span
                               layoutId="expense-tab-bg"
                               transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-                              className="absolute inset-0 bg-white rounded-md shadow-sm"
+                              className="absolute inset-0 bg-white rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)]"
                               aria-hidden="true"
                             />
                           )}
@@ -782,15 +773,15 @@ export function Dashboard() {
                     </div>
 
                     <div className="flex items-center gap-2.5 w-full md:w-auto">
-                      <div className="relative flex-1 md:w-64">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <div className="hidden sm:block relative flex-1 md:w-64">
+                        <Search className="w-4 h-4 text-[#A0A0A0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Buscar concepto o proveedor..."
-                          className={`w-full pl-9 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 min-h-[40px] ${
-                            searchQuery ? 'pr-8' : 'pr-3'
+                          className={`w-full pl-10 py-2 text-sm bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-full focus:outline-none focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653] min-h-[42px] ${
+                            searchQuery ? 'pr-9' : 'pr-4'
                           }`}
                         />
                         {searchQuery && (
@@ -798,40 +789,41 @@ export function Dashboard() {
                             type="button"
                             onClick={() => setSearchQuery('')}
                             aria-label="Borrar búsqueda"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-md"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A0A0A0] hover:text-[#171717] rounded-full"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenNewExpense()}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg active:scale-[0.98] transition-all whitespace-nowrap shrink-0 min-h-[40px]"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 h-[42px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-4 h-4" strokeWidth={1.75} />
                         <span>Registrar gasto</span>
                       </button>
                     </div>
                   </div>
 
-                  <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:px-3.5 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                  <div className="hidden sm:flex sm:flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[20px] sm:px-4 sm:py-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2">
                       {/* Etapa Filter */}
                       <div className="relative flex items-center">
                         <Layers
-                          className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
-                            stageFilter !== 'ALL' ? 'text-blue-700' : 'text-slate-400'
+                          className={`w-3.5 h-3.5 absolute left-3.5 pointer-events-none ${
+                            stageFilter !== 'ALL' ? 'text-[#118653]' : 'text-[#A0A0A0]'
                           }`}
+                          strokeWidth={1.75}
                         />
                         <select
                           aria-label="Filtrar por etapa de obra"
                           value={stageFilter}
                           onChange={(e) => setStageFilter(e.target.value)}
-                          className={`w-full lg:w-auto appearance-none pl-8 pr-8 py-2 text-xs sm:text-sm rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 min-h-[38px] cursor-pointer ${
+                          className={`w-full lg:w-auto appearance-none pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#118653]/15 min-h-[38px] cursor-pointer ${
                             stageFilter !== 'ALL'
-                              ? 'bg-blue-50/60 border-blue-300 text-blue-900 font-medium'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                              ? 'bg-[#E4F3EC] border-[#118653]/30 text-[#087448] font-medium'
+                              : 'bg-[#F7F7F7] border-[#EEEEEE] text-[#171717] hover:bg-[#EFEFEF]'
                           }`}
                         >
                           <option value="ALL">Etapa: Todas</option>
@@ -841,24 +833,25 @@ export function Dashboard() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-[#A0A0A0] absolute right-3 pointer-events-none" />
                       </div>
 
                       {/* Rubro Filter */}
                       <div className="relative flex items-center">
                         <Tag
-                          className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
-                            categoryFilter !== 'ALL' ? 'text-blue-700' : 'text-slate-400'
+                          className={`w-3.5 h-3.5 absolute left-3.5 pointer-events-none ${
+                            categoryFilter !== 'ALL' ? 'text-[#118653]' : 'text-[#A0A0A0]'
                           }`}
+                          strokeWidth={1.75}
                         />
                         <select
                           aria-label="Filtrar por rubro"
                           value={categoryFilter}
                           onChange={(e) => setCategoryFilter(e.target.value)}
-                          className={`w-full lg:w-auto appearance-none pl-8 pr-8 py-2 text-xs sm:text-sm rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 min-h-[38px] cursor-pointer ${
+                          className={`w-full lg:w-auto appearance-none pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#118653]/15 min-h-[38px] cursor-pointer ${
                             categoryFilter !== 'ALL'
-                              ? 'bg-blue-50/60 border-blue-300 text-blue-900 font-medium'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                              ? 'bg-[#E4F3EC] border-[#118653]/30 text-[#087448] font-medium'
+                              : 'bg-[#F7F7F7] border-[#EEEEEE] text-[#171717] hover:bg-[#EFEFEF]'
                           }`}
                         >
                           <option value="ALL">Rubro: Todos</option>
@@ -868,35 +861,35 @@ export function Dashboard() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-[#A0A0A0] absolute right-3 pointer-events-none" />
                       </div>
 
                       {/* Sort Selector */}
                       <div className="relative flex items-center">
-                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+                        <ArrowUpDown className="w-3.5 h-3.5 text-[#A0A0A0] absolute left-3.5 pointer-events-none" strokeWidth={1.75} />
                         <select
                           aria-label="Ordenar gastos"
                           value={sortBy}
                           onChange={(e) => setSortBy(e.target.value as SortOption)}
-                          className="w-full lg:w-auto appearance-none pl-8 pr-8 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 text-slate-700 hover:border-slate-300 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 min-h-[38px] cursor-pointer"
+                          className="w-full lg:w-auto appearance-none pl-9 pr-8 py-2 text-xs sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] text-[#171717] hover:bg-[#EFEFEF] rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#118653]/15 min-h-[38px] cursor-pointer"
                         >
                           <option value="date-desc">Orden: Más recientes</option>
                           <option value="date-asc">Orden: Próximos primero</option>
                           <option value="amount-desc">Orden: Mayor monto</option>
                           <option value="amount-asc">Orden: Menor monto</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-[#A0A0A0] absolute right-3 pointer-events-none" />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between lg:justify-end gap-3 pt-2 border-t border-slate-100 lg:pt-0 lg:border-t-0 text-xs shrink-0">
-                      <span className="text-slate-500 tabular-nums">
+                    <div className="flex items-center justify-between lg:justify-end gap-3 pt-2 border-t border-[#EEEEEE] lg:pt-0 lg:border-t-0 text-xs shrink-0">
+                      <span className="text-[#777777] tabular-nums">
                         {filteredExpenses.length}{' '}
                         {filteredExpenses.length === 1 ? 'registro' : 'registros'}
                         {hasFiltersOrSearch && filteredExpenses.length > 0 && (
                           <>
                             <span aria-hidden="true"> · </span>
-                            <strong className="font-semibold text-slate-900">
+                            <strong className="font-semibold text-[#171717]">
                               {formatMoney(filteredTotal, activeProject.currency)}
                             </strong>
                           </>
@@ -911,9 +904,9 @@ export function Dashboard() {
                             setStageFilter('ALL');
                             setSearchQuery('');
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full transition-colors whitespace-nowrap"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-3 h-3" strokeWidth={1.75} />
                           Limpiar
                         </button>
                       )}
@@ -1069,7 +1062,7 @@ export function Dashboard() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setConfirmDeleteExpense(null);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/35 backdrop-blur-[2px] p-4"
             role="dialog"
             aria-modal="true"
           >
@@ -1078,11 +1071,11 @@ export function Dashboard() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4"
+              className="bg-white w-full max-w-sm rounded-[24px] border border-[#EEEEEE] shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-6 space-y-4"
             >
-              <h3 className="text-base font-semibold text-slate-900">Eliminar registro</h3>
-              <p className="text-sm text-slate-600">
-                ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteExpense.title}</strong>{' '}
+              <h3 className="text-base font-semibold text-[#171717]">Eliminar registro</h3>
+              <p className="text-sm text-[#777777]">
+                ¿Deseas eliminar <strong className="text-[#171717]">{confirmDeleteExpense.title}</strong>{' '}
                 ({formatMoney(confirmDeleteExpense.amount, activeProject.currency)})? Esta acción no
                 se puede deshacer.
               </p>
@@ -1090,7 +1083,7 @@ export function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteExpense(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-all"
+                  className="px-5 h-[40px] text-sm font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] rounded-full hover:bg-[#EEEEEE] active:scale-[0.98] transition-all"
                 >
                   Cancelar
                 </button>
@@ -1101,7 +1094,7 @@ export function Dashboard() {
                     setConfirmDeleteExpense(null);
                     await deleteExpense(activeProject.id, target.id);
                   }}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg active:scale-[0.98] transition-all"
+                  className="px-5 h-[40px] text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-full active:scale-[0.98] transition-all"
                 >
                   Eliminar
                 </button>
@@ -1122,7 +1115,7 @@ export function Dashboard() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setConfirmDeleteWalletEntry(null);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/35 backdrop-blur-[2px] p-4"
             role="dialog"
             aria-modal="true"
           >
@@ -1131,11 +1124,11 @@ export function Dashboard() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white w-full max-w-sm rounded-xl border border-slate-200 shadow-xl p-6 space-y-4"
+              className="bg-white w-full max-w-sm rounded-[24px] border border-[#EEEEEE] shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-6 space-y-4"
             >
-              <h3 className="text-base font-semibold text-slate-900">Eliminar ingreso de billetera</h3>
-              <p className="text-sm text-slate-600">
-                ¿Deseas eliminar <strong className="text-slate-900">{confirmDeleteWalletEntry.title}</strong>{' '}
+              <h3 className="text-base font-semibold text-[#171717]">Eliminar ingreso de billetera</h3>
+              <p className="text-sm text-[#777777]">
+                ¿Deseas eliminar <strong className="text-[#171717]">{confirmDeleteWalletEntry.title}</strong>{' '}
                 ({formatMoney(confirmDeleteWalletEntry.amount, activeProject.currency)})? Esta acción no
                 se puede deshacer.
               </p>
@@ -1143,7 +1136,7 @@ export function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteWalletEntry(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-all"
+                  className="px-5 h-[40px] text-sm font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] rounded-full hover:bg-[#EEEEEE] active:scale-[0.98] transition-all"
                 >
                   Cancelar
                 </button>
@@ -1154,7 +1147,7 @@ export function Dashboard() {
                     setConfirmDeleteWalletEntry(null);
                     await deleteWalletEntry(activeProject.id, target.id);
                   }}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg active:scale-[0.98] transition-all"
+                  className="px-5 h-[40px] text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-full active:scale-[0.98] transition-all"
                 >
                   Eliminar
                 </button>

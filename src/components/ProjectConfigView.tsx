@@ -259,10 +259,10 @@ function EditableListSection({
   };
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3.5">
       <div className="px-1">
-        <h3 className="text-sm sm:text-base font-semibold text-slate-900">{title}</h3>
-        <p className="text-xs text-slate-500 mt-0.5">{description}</p>
+        <h3 className="text-[15px] sm:text-base font-semibold text-[#171717]">{title}</h3>
+        <p className="text-xs text-[#777777] mt-0.5">{description}</p>
       </div>
 
       <AnimatePresence>
@@ -272,7 +272,7 @@ function EditableListSection({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700"
+            className="p-3 bg-red-50 border border-red-200 rounded-[16px] text-xs text-red-700"
           >
             {error}
           </motion.div>
@@ -306,175 +306,175 @@ function EditableListSection({
                   onDragOver={(e) => handleDragOver(e, index)}
                   onDrop={(e) => handleDrop(e, index)}
                   onDragEnd={handleDragEnd}
-                  className={`w-full bg-white border rounded-xl p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 transition-all select-none ${
+                  className={`w-full bg-white border rounded-[20px] p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.025)] transition-all select-none ${
                     isDragging
-                      ? 'opacity-50 border-slate-300 scale-[0.99]'
+                      ? 'opacity-50 border-[#DCDCDC] scale-[0.99]'
                       : isDropTarget
-                        ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/15'
-                        : 'border-slate-200 hover:border-slate-300'
+                        ? 'border-[#118653] bg-[#E4F3EC]/50 ring-2 ring-[#118653]/15'
+                        : 'border-[#EEEEEE] hover:border-[#DCDCDC]'
                   } ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''}`}
                 >
-              <div className="flex items-center justify-between gap-3">
-                {isEditing ? (
-                  <div className="flex-1 flex items-center gap-2">
-                    <input
-                      type="text"
-                      maxLength={VALIDATION_LIMITS.LABEL_MAX}
-                      value={editingValue}
-                      onChange={(e) => setEditingValue(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          commitEdit(index);
-                        } else if (e.key === 'Escape') {
-                          setEditingIndex(null);
-                        }
-                      }}
-                      className="flex-1 px-3 py-1.5 text-sm bg-white border border-blue-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => commitEdit(index)}
-                      aria-label="Guardar nombre"
-                      className="p-2 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setEditingIndex(null)}
-                      aria-label="Cancelar edición"
-                      className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="min-w-0 flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onTouchStart={() => handleTouchStart(index)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                        disabled={!canDrag}
-                        aria-label={`Arrastrar ${item} para reordenar`}
-                        title="Arrastrar para cambiar el orden"
-                        className="p-1 -ml-1 text-slate-400 hover:text-slate-700 touch-none cursor-grab active:cursor-grabbing disabled:opacity-30 shrink-0"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </button>
-                      <span className="text-xs font-mono text-slate-400 tabular-nums w-5 shrink-0">
-                        {index + 1}.
-                      </span>
-                      <span className="text-sm font-semibold text-slate-900 truncate">{item}</span>
-                      <span className="text-xs text-slate-400 font-mono tabular-nums shrink-0">
-                        · {count} {count === 1 ? 'gasto' : 'gastos'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        disabled={busy || index === 0}
-                        onClick={() => commitReorder(index, index - 1)}
-                        aria-label="Subir"
-                        title="Subir"
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || index === localItems.length - 1}
-                        onClick={() => commitReorder(index, index + 1)}
-                        aria-label="Bajar"
-                        title="Bajar"
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => startEdit(index)}
-                        aria-label="Editar nombre"
-                        title="Editar nombre"
-                        className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || localItems.length <= 1}
-                        onClick={() => startDelete(index)}
-                        aria-label="Eliminar"
-                        title={
-                          localItems.length <= 1
-                            ? 'Debe existir al menos una opción'
-                            : 'Eliminar'
-                        }
-                        className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-md disabled:opacity-30 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <AnimatePresence>
-                {isDeleting && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.15 }}
-                    className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2.5"
-                  >
-                    <p className="text-xs text-amber-900">
-                      Hay <strong>{count}</strong>{' '}
-                      {count === 1 ? 'gasto asignado' : 'gastos asignados'} a{' '}
-                      <strong>{item}</strong>. Elige a qué opción moverlos antes de eliminar:
-                    </p>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <select
-                        value={reassignTarget}
-                        onChange={(e) => setReassignTarget(e.target.value)}
-                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-md focus:outline-none"
-                      >
-                        {localItems
-                          .filter((_, i) => i !== index)
-                          .map((opt) => (
-                            <option key={opt} value={opt}>
-                              Mover a: {opt}
-                            </option>
-                          ))}
-                      </select>
-                      <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center justify-between gap-3">
+                    {isEditing ? (
+                      <div className="flex-1 flex items-center gap-2">
+                        <input
+                          type="text"
+                          maxLength={VALIDATION_LIMITS.LABEL_MAX}
+                          value={editingValue}
+                          onChange={(e) => setEditingValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              commitEdit(index);
+                            } else if (e.key === 'Escape') {
+                              setEditingIndex(null);
+                            }
+                          }}
+                          className="flex-1 px-3.5 py-1.5 min-h-[38px] text-base sm:text-sm bg-[#F7F7F7] border border-[#118653] rounded-[14px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#118653]/15"
+                          autoFocus
+                        />
                         <button
                           type="button"
-                          onClick={() => setDeletingIndex(null)}
-                          className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 active:scale-95 transition-all"
+                          disabled={busy}
+                          onClick={() => commitEdit(index)}
+                          aria-label="Guardar nombre"
+                          className="w-8 h-8 text-[#118653] bg-[#E4F3EC] hover:bg-[#d3ecdf] rounded-full transition-colors flex items-center justify-center shrink-0"
                         >
-                          Cancelar
+                          <Check className="w-4 h-4" strokeWidth={1.75} />
                         </button>
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => confirmDelete(index)}
-                          className="px-2.5 py-1.5 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800 active:scale-95 transition-all disabled:opacity-50"
+                          onClick={() => setEditingIndex(null)}
+                          aria-label="Cancelar edición"
+                          className="w-8 h-8 text-[#777777] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full transition-colors flex items-center justify-center shrink-0"
                         >
-                          Mover y eliminar
+                          <X className="w-4 h-4" strokeWidth={1.75} />
                         </button>
                       </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    ) : (
+                      <>
+                        <div className="min-w-0 flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onTouchStart={() => handleTouchStart(index)}
+                            onTouchMove={handleTouchMove}
+                            onTouchEnd={handleTouchEnd}
+                            disabled={!canDrag}
+                            aria-label={`Arrastrar ${item} para reordenar`}
+                            title="Arrastrar para cambiar el orden"
+                            className="p-1 -ml-1 text-[#A0A0A0] hover:text-[#171717] touch-none cursor-grab active:cursor-grabbing disabled:opacity-30 shrink-0"
+                          >
+                            <GripVertical className="w-4 h-4" strokeWidth={1.75} />
+                          </button>
+                          <span className="text-xs font-mono text-[#A0A0A0] tabular-nums w-5 shrink-0">
+                            {index + 1}.
+                          </span>
+                          <span className="text-sm font-medium text-[#171717] truncate">{item}</span>
+                          <span className="text-xs text-[#A0A0A0] font-mono tabular-nums shrink-0">
+                            · {count} {count === 1 ? 'gasto' : 'gastos'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={busy || index === 0}
+                            onClick={() => commitReorder(index, index - 1)}
+                            aria-label="Subir"
+                            title="Subir"
+                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || index === localItems.length - 1}
+                            onClick={() => commitReorder(index, index + 1)}
+                            aria-label="Bajar"
+                            title="Bajar"
+                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => startEdit(index)}
+                            aria-label="Editar nombre"
+                            title="Editar nombre"
+                            className="w-8 h-8 text-[#777777] hover:text-[#171717] bg-[#F7F7F7] hover:bg-[#EEEEEE] rounded-full transition-colors flex items-center justify-center"
+                          >
+                            <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || localItems.length <= 1}
+                            onClick={() => startDelete(index)}
+                            aria-label="Eliminar"
+                            title={
+                              localItems.length <= 1
+                                ? 'Debe existir al menos una opción'
+                                : 'Eliminar'
+                            }
+                            className="w-8 h-8 text-[#777777] hover:text-red-700 bg-[#F7F7F7] hover:bg-red-50 rounded-full disabled:opacity-30 transition-colors flex items-center justify-center"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <AnimatePresence>
+                    {isDeleting && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15 }}
+                        className="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-[16px] space-y-2.5"
+                      >
+                        <p className="text-xs text-amber-900">
+                          Hay <strong>{count}</strong>{' '}
+                          {count === 1 ? 'gasto asignado' : 'gastos asignados'} a{' '}
+                          <strong>{item}</strong>. Elige a qué opción moverlos antes de eliminar:
+                        </p>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <select
+                            value={reassignTarget}
+                            onChange={(e) => setReassignTarget(e.target.value)}
+                            className="flex-1 px-3.5 py-2 text-base sm:text-xs bg-white border border-amber-300 rounded-[14px] focus:outline-none"
+                          >
+                            {localItems
+                              .filter((_, i) => i !== index)
+                              .map((opt) => (
+                                <option key={opt} value={opt}>
+                                  Mover a: {opt}
+                                </option>
+                              ))}
+                          </select>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setDeletingIndex(null)}
+                              className="px-3.5 py-1.5 text-xs font-medium text-[#171717] bg-white border border-[#EEEEEE] rounded-full hover:bg-[#F7F7F7] active:scale-95 transition-all"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => confirmDelete(index)}
+                              className="px-3.5 py-1.5 text-xs font-medium text-white bg-red-600 rounded-full hover:bg-red-700 active:scale-95 transition-all disabled:opacity-50"
+                            >
+                              Mover y eliminar
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             );
@@ -484,7 +484,7 @@ function EditableListSection({
 
       <form
         onSubmit={handleAdd}
-        className="w-full bg-white border border-slate-200 rounded-xl p-3 flex gap-2"
+        className="w-full bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[20px] p-3 flex gap-2"
       >
         <input
           type="text"
@@ -492,14 +492,14 @@ function EditableListSection({
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+          className="flex-1 px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
         />
         <button
           type="submit"
           disabled={busy || !newItem.trim()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-5 h-[44px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={1.75} />
           <span>{addLabel}</span>
         </button>
       </form>
@@ -654,24 +654,24 @@ export function ProjectConfigView({
       </div>
 
       {/* General Project Info */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200">
-          <h3 className="text-sm font-semibold text-slate-900">Datos generales de la obra</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+      <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#EEEEEE]">
+          <h3 className="text-[15px] font-semibold text-[#171717]">Datos generales de la obra</h3>
+          <p className="text-xs text-[#777777] mt-0.5">
             Ajusta el nombre, ubicación o moneda de esta obra.
           </p>
         </div>
 
-        <form onSubmit={handleSaveGeneral} className="p-5 space-y-4">
+        <form onSubmit={handleSaveGeneral} className="p-6 space-y-5">
           {infoError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-[14px] text-xs text-red-700">
               {infoError}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cfg-name" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="cfg-name" className="block text-xs font-medium text-[#777777]">
                 Nombre de la obra
               </label>
               <input
@@ -681,12 +681,12 @@ export function ProjectConfigView({
                 maxLength={VALIDATION_LIMITS.PROJECT_NAME_MAX}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cfg-location" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="cfg-location" className="block text-xs font-medium text-[#777777]">
                 Ubicación o referencia
               </label>
               <input
@@ -695,19 +695,19 @@ export function ProjectConfigView({
                 maxLength={VALIDATION_LIMITS.PROJECT_LOCATION_MAX}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cfg-currency" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="cfg-currency" className="block text-xs font-medium text-[#777777]">
                 Moneda
               </label>
               <select
                 id="cfg-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                className="w-full px-3.5 h-[44px] text-base sm:text-sm bg-[#F7F7F7] border border-[#EEEEEE] rounded-[14px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#118653]/15 focus:border-[#118653]"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -718,7 +718,7 @@ export function ProjectConfigView({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#EEEEEE]">
             <div>
               {!confirmDeleteProject ? (
                 <button
@@ -726,7 +726,7 @@ export function ProjectConfigView({
                   onClick={() => setConfirmDeleteProject(true)}
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 hover:text-red-800"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                   Eliminar esta obra
                 </button>
               ) : (
@@ -737,14 +737,14 @@ export function ProjectConfigView({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteProject(false)}
-                    className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="px-3.5 py-1.5 text-xs font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] rounded-full hover:bg-[#EEEEEE]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteProject(project.id)}
-                    className="px-2.5 py-1 text-xs font-medium text-white bg-red-700 rounded-md hover:bg-red-800"
+                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-red-600 rounded-full hover:bg-red-700"
                   >
                     Confirmar borrado
                   </button>
@@ -760,7 +760,7 @@ export function ProjectConfigView({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.16 }}
-                    className="text-xs font-medium text-emerald-700"
+                    className="text-xs font-medium text-[#087448]"
                   >
                     Cambios guardados
                   </motion.span>
@@ -769,7 +769,7 @@ export function ProjectConfigView({
               <button
                 type="submit"
                 disabled={savingInfo}
-                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg active:scale-[0.98] transition-all disabled:opacity-50"
+                className="px-5 h-[44px] text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-all disabled:opacity-50"
               >
                 {savingInfo ? 'Guardando...' : 'Guardar datos de obra'}
               </button>
@@ -779,10 +779,10 @@ export function ProjectConfigView({
       </div>
 
       {/* Export Data */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">Exportar registros</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-[15px] font-semibold text-[#171717]">Exportar registros</h3>
+          <p className="text-xs text-[#777777] mt-0.5">
             {expenses.length > 0
               ? `Descarga los ${expenses.length} ${expenses.length === 1 ? 'gasto registrado' : 'gastos registrados'} en formato CSV para abrir en Excel o Google Sheets.`
               : 'Registra al menos un gasto para poder exportar el detalle en CSV.'}
@@ -792,9 +792,9 @@ export function ProjectConfigView({
           type="button"
           disabled={expenses.length === 0}
           onClick={onExportCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[40px]"
+          className="inline-flex items-center justify-center gap-2 px-5 h-[42px] text-sm font-medium text-[#171717] bg-[#F7F7F7] border border-[#EEEEEE] hover:bg-[#EEEEEE] rounded-full active:scale-[0.98] transition-all disabled:opacity-40 whitespace-nowrap shrink-0"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4" strokeWidth={1.75} />
           <span>Exportar CSV</span>
         </button>
       </div>

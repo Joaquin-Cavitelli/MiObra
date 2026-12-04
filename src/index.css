@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-primary: #118653;
+  --color-primary-dark: #087448;
+  --color-primary-light: #e4f3ec;
+  --color-bg: #f2f2f2;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f7f7f7;
+  --color-text-primary: #171717;
+  --color-text-secondary: #777777;
+  --color-text-muted: #a0a0a0;
+  --color-border-subtle: #eeeeee;
 }
 
 @layer base {
@@ -18,6 +28,8 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-color: #f2f2f2;
+    color: #171717;
   }
 
   *,

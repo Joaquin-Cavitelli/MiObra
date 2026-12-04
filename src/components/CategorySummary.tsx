@@ -73,16 +73,16 @@ function BreakdownPanel({
     <section className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          <h3 className="text-base font-semibold text-[#171717]">{title}</h3>
+          <p className="text-xs text-[#777777] mt-0.5">{subtitle}</p>
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-600 shrink-0">
+        <div className="flex items-center gap-4 text-xs text-[#777777] shrink-0">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#118653] inline-block" />
             Pagado
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
             Futuro
           </span>
         </div>
@@ -102,49 +102,49 @@ function BreakdownPanel({
               onClick={() => onSelect(row.label)}
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.995 }}
-              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 sm:p-5 transition-colors block space-y-3"
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full text-left bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.04)] rounded-[20px] p-4 sm:p-5 transition-shadow block space-y-3"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                 <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="text-sm sm:text-base font-semibold text-slate-900">
+                  <span className="text-[15px] sm:text-base font-medium text-[#171717]">
                     {row.label}
                   </span>
-                  <span aria-hidden="true" className="text-slate-300 text-xs">
+                  <span aria-hidden="true" className="text-[#D4D4D4] text-xs">
                     ·
                   </span>
-                  <span className="text-xs text-slate-500 font-mono tabular-nums">
+                  <span className="text-xs text-[#A0A0A0] font-mono tabular-nums">
                     {row.count} {row.count === 1 ? 'registro' : 'registros'}
                   </span>
                 </div>
 
                 <div className="flex items-center text-sm sm:text-base font-mono tabular-nums">
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-medium text-[#171717]">
                     {formatMoney(row.total, currency)}{' '}
-                    <span className="text-xs sm:text-sm font-medium text-slate-500">
+                    <span className="text-xs sm:text-sm font-normal text-[#777777]">
                       ({shareOfTotal}%)
                     </span>
                   </span>
                 </div>
               </div>
 
-              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
+              <div className="h-2 w-full bg-[#F2F2F2] rounded-full overflow-hidden flex">
                 {paidWidth > 0 && (
                   <div
-                    className="h-full bg-emerald-600 transition-all duration-300 ease-out"
+                    className="h-full bg-[#118653] transition-all duration-300 ease-out"
                     style={{ width: `${paidWidth}%` }}
                   />
                 )}
                 {plannedWidth > 0 && (
                   <div
-                    className="h-full bg-amber-500 transition-all duration-300 ease-out"
+                    className="h-full bg-amber-400 transition-all duration-300 ease-out"
                     style={{ width: `${plannedWidth}%` }}
                   />
                 )}
               </div>
 
               {shareOfBudget !== null && row.total > 0 && (
-                <p className="text-xs text-slate-400 font-mono tabular-nums">
+                <p className="text-xs text-[#A0A0A0] font-mono tabular-nums">
                   Representa el {shareOfBudget}% del presupuesto total de la obra
                 </p>
               )}

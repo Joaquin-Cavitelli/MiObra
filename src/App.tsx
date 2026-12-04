@@ -14,8 +14,8 @@ function AppShell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-6">
-        <div className="text-sm text-slate-500">Cargando tu espacio de obra...</div>
+      <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center p-6">
+        <div className="text-sm text-[#777777]">Cargando tu espacio de obra...</div>
       </div>
     );
   }

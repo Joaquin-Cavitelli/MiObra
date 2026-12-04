@@ -24,8 +24,8 @@ export default defineConfig(() => {
           short_name: 'ObraControl',
           description:
             'Aplicación web sencilla e intuitiva para registrar gastos realizados y futuros gastos de tu obra.',
-          theme_color: '#0f172a',
-          background_color: '#F8F9FA',
+          theme_color: '#118653',
+          background_color: '#F2F2F2',
           display: 'standalone',
           start_url: '/',
           scope: '/',

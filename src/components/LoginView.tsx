@@ -5,62 +5,68 @@ export function LoginView() {
   const { signInWithGoogle, authError } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between">
-      <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between border-b border-slate-200/80">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
-            <Building2 className="w-4 h-4" />
+    <div className="min-h-screen bg-[#F2F2F2] flex flex-col justify-between p-4 sm:p-6">
+      <header className="w-full max-w-6xl mx-auto px-5 h-16 bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-[#118653] text-white flex items-center justify-center shrink-0">
+            <Building2 className="w-[18px] h-[18px]" strokeWidth={1.75} />
           </div>
-          <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
+          <span className="text-base font-semibold tracking-tight text-[#171717] whitespace-nowrap">
             ObraControl
           </span>
         </div>
         <button
           type="button"
           onClick={signInWithGoogle}
-          className="px-4 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="px-5 h-10 text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           Iniciar sesión
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <main className="flex-1 flex items-center justify-center py-10 sm:py-14">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-[38px] font-medium tracking-tight text-[#171717] leading-[1.15] [text-wrap:balance]">
               Control simple de los gastos realizados y futuros pagos de tu obra.
             </h1>
-            <p className="text-base text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-[15px] text-[#777777] leading-relaxed max-w-xl">
               Registra compras de materiales, mano de obra y compromisos pendientes en un solo
               tablero. Consulta tu presupuesto disponible desde el escritorio o desde el celular en
               la obra.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2 border-t border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-[#EEEEEE]">
               <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#171717]">
+                  <span className="w-7 h-7 rounded-full bg-[#E4F3EC] text-[#118653] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} />
+                  </span>
                   <span>Gastos realizados</span>
                 </div>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[#777777] leading-relaxed">
                   Lleva el historial de pagos por rubro, proveedor y medio de pago.
                 </p>
               </div>
               <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <CalendarClock className="w-4 h-4 text-amber-700 shrink-0" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#171717]">
+                  <span className="w-7 h-7 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                    <CalendarClock className="w-4 h-4" strokeWidth={1.75} />
+                  </span>
                   <span>Futuros gastos</span>
                 </div>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[#777777] leading-relaxed">
                   Anticipa vencimientos y pasa un gasto a pagado con un solo clic.
                 </p>
               </div>
               <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <Layers className="w-4 h-4 text-blue-700 shrink-0" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#171717]">
+                  <span className="w-7 h-7 rounded-full bg-[#F7F7F7] text-[#171717] flex items-center justify-center shrink-0">
+                    <Layers className="w-4 h-4" strokeWidth={1.75} />
+                  </span>
                   <span>Resumen por rubro</span>
                 </div>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[#777777] leading-relaxed">
                   Visualiza cuánto representa cada etapa respecto a tu presupuesto total.
                 </p>
               </div>
@@ -68,17 +74,19 @@ export function LoginView() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+            <div className="bg-white border border-[#EEEEEE] shadow-[0_2px_12px_rgba(0,0,0,0.025)] rounded-[24px] p-6 sm:p-8 space-y-6">
               <div className="space-y-2">
-                <h2 className="text-xl font-semibold text-slate-900">Accede a tu cuaderno de obra</h2>
-                <p className="text-sm text-slate-500">
+                <h2 className="text-[22px] font-medium text-[#171717]">
+                  Accede a tu cuaderno de obra
+                </h2>
+                <p className="text-sm text-[#777777]">
                   Tus registros se guardan de forma privada en tu cuenta y se sincronizan en tiempo
                   real entre tu computadora y tu teléfono.
                 </p>
               </div>
 
               {authError && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                <div className="p-3.5 bg-red-50 border border-red-100 rounded-[14px] text-xs text-red-700">
                   {authError}
                 </div>
               )}
@@ -86,7 +94,7 @@ export function LoginView() {
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="w-full inline-flex items-center justify-center gap-3 px-4 py-3 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors min-h-[44px]"
+                className="w-full inline-flex items-center justify-center gap-3 px-5 h-11 text-sm font-medium text-white bg-[#118653] hover:bg-[#087448] rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition-all active:scale-[0.98]"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -97,8 +105,8 @@ export function LoginView() {
                 Continuar con Google
               </button>
 
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
-                <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0" />
+              <div className="flex items-center gap-2.5 pt-3 border-t border-[#EEEEEE] text-xs text-[#777777]">
+                <ShieldCheck className="w-4 h-4 text-[#A0A0A0] shrink-0" strokeWidth={1.75} />
                 <span>Acceso privado protegido por tu cuenta de Google.</span>
               </div>
             </div>
@@ -106,7 +114,7 @@ export function LoginView() {
         </div>
       </main>
 
-      <footer className="w-full max-w-6xl mx-auto px-6 py-4 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between">
+      <footer className="w-full max-w-6xl mx-auto px-2 py-3 text-xs text-[#A0A0A0] flex items-center justify-between">
         <span>ObraControl</span>
         <span>Gestión financiera de obra · Escritorio y móvil</span>
       </footer>
